@@ -421,7 +421,7 @@ export default function ChatPage() {
                 type="text"
                 value={suggestSearch}
                 onChange={e => handleSuggestSearch(e.target.value)}
-                placeholder={isClient ? 'Search escorts...' : 'Search clients...'}
+                placeholder={isClient ? 'Search models...' : 'Search members...'}
                 className="w-full bg-dark-700 border border-dark-600 rounded-lg pl-7 pr-3 py-1.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-brand-500 transition-colors"
               />
               {searching && <Loader2 size={11} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 animate-spin" />}
@@ -430,7 +430,7 @@ export default function ChatPage() {
             <p className="text-[10px] text-gray-600 uppercase tracking-wider mb-2">
               {suggestSearch.trim()
                 ? `Results for "${suggestSearch}"`
-                : isClient ? 'All Escorts · Online First' : 'Your Clients · Online First'}
+                : isClient ? 'All Models · Online First' : 'Your Members · Online First'}
             </p>
 
             <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide">

@@ -28,7 +28,12 @@ export default function StoriesRow({ stories = [], online = [], onOpenStory }) {
           </Link>
         ))}
       </ScrollRail>
-      {online.length > 0 && <p className="text-[10px] text-green-400/80 font-medium tracking-wide mt-0.5">● {online.length} online now</p>}
+      {online.length > 0 && (
+        <Link to="/escorts?online=1" data-testid="online-see-all"
+          className="inline-block text-[11px] text-green-400/90 font-medium tracking-wide mt-0.5 hover:text-green-300">
+          ● {online.length} online now · <span className="underline underline-offset-2">See all</span>
+        </Link>
+      )}
     </div>
   )
 }

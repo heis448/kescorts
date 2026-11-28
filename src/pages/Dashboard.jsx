@@ -20,6 +20,7 @@ import BoostTab from '../components/dashboard/BoostTab'
 import CameraCapture from '../components/ui/CameraCapture'
 import InviteCard from '../components/ui/InviteCard'
 import { compressImage } from '../utils/compressImage'
+import { roleLabelFull } from '../utils/roles'
 
 const SERVICES = ['GFE','BJ','Raw BJ','Rimming','3 Some','Anal','Massage','Dinner Date','Travel Companion','Lesbian Show','COB','CIM']
 const COUNTIES  = ['Nairobi','Mombasa','Kisumu','Nakuru','Eldoret','Thika','Machakos','Nyeri','Meru']
@@ -461,7 +462,7 @@ export default function Dashboard() {
           <p className="text-white font-semibold text-sm truncate">{user?.email?.split('@')[0]}</p>
           <div className="flex items-center gap-1.5 mt-0.5">
             <span className={`w-1.5 h-1.5 rounded-full ${isEscort && online ? 'bg-green-400 animate-pulse' : 'bg-gray-600'}`} />
-            <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
+            <p className="text-xs text-gray-500">{roleLabelFull(user?.role)}</p>
           </div>
         </div>
         {isMobile && (
@@ -801,11 +802,11 @@ export default function Dashboard() {
                   <div className="sm:col-span-2">
                     <label className="text-xs text-gray-500 mb-1.5 block font-medium">Who can reach me</label>
                     <select className="input" value={profile.contact_mode || 'both'} onChange={e => setProfile({...profile,contact_mode:e.target.value})}>
-                      <option value="both">WhatsApp + Call (clients pay stars to unlock my number)</option>
-                      <option value="whatsapp">WhatsApp only (clients pay stars to unlock)</option>
+                      <option value="both">WhatsApp + Call (members pay stars to unlock my number)</option>
+                      <option value="whatsapp">WhatsApp only (members pay stars to unlock)</option>
                       <option value="chat">Chat only (my number is never shown)</option>
                     </select>
-                    <p className="text-xs text-gray-500 mt-1.5">Your number is hidden from the public and from search. A client has to be logged in and pay stars once to see it, and you earn a share of those stars. Chat only keeps it private completely.</p>
+                    <p className="text-xs text-gray-500 mt-1.5">Your number is hidden from the public and from search. A member has to be logged in and pay stars once to see it, and you earn a share of those stars. Chat only keeps it private completely.</p>
                   </div>
                   <div>
                     <label className="text-xs text-gray-500 mb-1.5 block font-medium">County</label>
@@ -834,7 +835,7 @@ export default function Dashboard() {
                   </div>
                   <div className="sm:col-span-2">
                     <label className="text-xs text-gray-500 mb-1.5 block font-medium">Bio</label>
-                    <textarea className="input min-h-[100px] resize-none" placeholder="Tell clients about yourself..."
+                    <textarea className="input min-h-[100px] resize-none" placeholder="Tell members about yourself..."
                       value={profile.bio} onChange={e => setProfile({...profile,bio:e.target.value})} />
                   </div>
                 </div>
@@ -1002,14 +1003,14 @@ export default function Dashboard() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6 max-w-lg">
           <div>
             <h2 className="text-xl font-bold text-white mb-1">🤖 AI Auto-Reply</h2>
-            <p className="text-sm text-gray-400">Turn on AI to automatically reply to client messages as you, using your profile info.</p>
+            <p className="text-sm text-gray-400">Turn on AI to automatically reply to member messages as you, using your profile info.</p>
           </div>
 
           {/* Toggle */}
           <div className="card p-4 flex items-center justify-between">
             <div>
               <p className="font-semibold text-white">AI Auto-Reply</p>
-              <p className="text-xs text-gray-500 mt-0.5">{aiEnabled ? 'On — AI replies to clients when you are away' : 'Off — clients wait for your manual reply'}</p>
+              <p className="text-xs text-gray-500 mt-0.5">{aiEnabled ? 'On — AI replies to members when you are away' : 'Off — members wait for your manual reply'}</p>
             </div>
             <button onClick={() => toggleAi('ai_enabled', setAiEnabled, !aiEnabled)}
               className={`relative w-12 h-6 rounded-full transition-colors ${aiEnabled ? 'bg-brand-600' : 'bg-dark-600'}`}>
@@ -1069,7 +1070,7 @@ export default function Dashboard() {
           {/* Intro message */}
           <div className="card p-4 space-y-3">
             <p className="text-sm font-semibold text-white">Intro Message <span className="text-gray-500 font-normal">(optional)</span></p>
-            <p className="text-xs text-gray-500">Sent automatically when a client first opens a chat with you</p>
+            <p className="text-xs text-gray-500">Sent automatically when a member first opens a chat with you</p>
             <textarea value={aiIntro} onChange={e => setAiIntro(e.target.value)}
               className="input w-full resize-none" rows={3}
               placeholder="e.g. Hey! Thanks for reaching out 😊 How can I help you today?" />

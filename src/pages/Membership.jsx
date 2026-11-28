@@ -52,7 +52,7 @@ export default function Membership() {
       <div className="text-center mb-10">
         <Crown className="mx-auto text-amber-400 mb-4" size={40} />
         <h1 className="font-display font-bold text-4xl text-white mb-3">Membership Plans</h1>
-        <p className="text-gray-500">Choose a plan to activate your profile and start getting clients</p>
+        <p className="text-gray-500">Choose a plan to activate your profile and start getting members</p>
       </div>
 
       {/* Active membership */}

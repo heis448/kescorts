@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Eye, EyeOff, LogIn, X } from 'lucide-react'
 import useAuthStore from '../store/authStore'
@@ -10,13 +10,15 @@ export default function Login() {
   const [show, setShow]   = useState(false)
   const { login, loading } = useAuthStore()
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const from = typeof state?.from === 'string' && state.from.startsWith('/') ? state.from : null
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     const res = await login(form.email, form.password)
     if (res.success) {
       toast.success('Welcome back!')
-      navigate(res.user?.role === 'admin' ? '/admin' : '/dashboard')
+      navigate(res.user?.role === 'admin' ? '/admin' : (from || '/dashboard'), { replace: true })
     }
     else toast.error(res.error)
   }
@@ -39,7 +41,7 @@ export default function Login() {
         <div className="text-center mb-8">
           <img src="/logo.jpg" alt="RedRoom254" className="w-40 h-40 mx-auto mb-4 rounded-full object-cover shadow-lg shadow-black/50 select-none" draggable="false" />
           <h1 className="font-display font-bold text-3xl text-white mb-2">Welcome back</h1>
-          <p className="text-gray-500">Sign in to your account</p>
+          <p className="text-gray-500">{state?.reason ? `Sign in to continue — ${state.reason.replace(/^./, c => c.toLowerCase())}` : 'Sign in to your account'}</p>
         </div>
 
         <div className="card p-8">
@@ -67,7 +69,7 @@ export default function Login() {
 
           <p className="text-center text-sm text-gray-500 mt-6">
             Don't have an account?{' '}
-            <Link to="/register" className="text-brand-400 hover:text-brand-300 transition-colors">Register free</Link>
+            <Link to="/register" state={state} className="text-brand-400 hover:text-brand-300 transition-colors">Register free</Link>
           </p>
         </div>
       </motion.div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Eye, EyeOff, UserPlus, X } from 'lucide-react'
 import useAuthStore from '../store/authStore'
@@ -13,6 +13,8 @@ export default function Register() {
   const [errors, setErrors] = useState({})
   const { register, loading } = useAuthStore()
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const from = typeof state?.from === 'string' && state.from.startsWith('/') ? state.from : null
 
   const validate = () => {
     const e = {}
@@ -38,7 +40,7 @@ export default function Register() {
     setErrors({})
     const { confirmPassword, ...payload } = form
     const res = await register({ ...payload, ref: localStorage.getItem('ke_ref') || undefined })
-    if (res.success) { toast.success('Account created!'); navigate('/dashboard') }
+    if (res.success) { toast.success('Account created!'); navigate(from || '/dashboard', { replace: true }) }
     else toast.error(res.error)
   }
 
@@ -62,19 +64,23 @@ export default function Register() {
         <div className="text-center mb-8">
           <img src="/logo.jpg" alt="RedRoom254" className="w-40 h-40 mx-auto mb-4 rounded-full object-cover shadow-lg shadow-black/50 select-none" draggable="false" />
           <h1 className="font-display font-bold text-3xl text-white mb-2">Create Account</h1>
-          <p className="text-gray-500">Join RedRoom254 today</p>
+          <p className="text-gray-500">{state?.reason ? `Join free — ${state.reason.replace(/^./, c => c.toLowerCase())}` : 'Join RedRoom254 today'}</p>
         </div>
 
         <div className="card p-8">
           {/* Role selector */}
           <div className="grid grid-cols-2 gap-2 mb-6 bg-dark-700 p-1 rounded-xl">
-            {[{v:'client',l:"I'm a Client"},{v:'escort',l:"I'm an Escort"}].map(({v,l}) => (
+            {[{v:'client',l:"I'm a Member",a:'also called Client'},{v:'escort',l:"I'm a Model",a:'also called Escort'}].map(({v,l,a}) => (
               <button key={v} type="button" onClick={() => setForm({...form, role: v})}
-                className={`py-2.5 rounded-lg text-sm font-medium transition-all ${
+                className={`py-2 rounded-lg text-sm font-medium transition-all leading-tight ${
                   form.role === v ? 'bg-brand-600 text-white shadow' : 'text-gray-400 hover:text-white'
-                }`}>{l}</button>
+                }`}>{l}<span className="block text-[10px] font-normal opacity-70 mt-0.5">{a}</span></button>
             ))}
           </div>
+
+          <p className="text-xs text-gray-500 -mt-3 mb-5 text-center">
+            {form.role === 'client' ? 'Member (client): browse models, chat, save favourites and unlock contacts.' : 'Model (escort): create your profile and get contacted by members.'}
+          </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email */}
@@ -123,7 +129,7 @@ export default function Register() {
 
             {form.role === 'escort' && (
               <div className="bg-brand-600/10 border border-brand-600/20 rounded-xl p-3 text-xs text-brand-300">
-                As an escort, you'll need to purchase a membership to activate your profile and appear in listings.
+                As a model (escort), you'll need to buy a membership plan to activate your profile and appear in listings.
               </div>
             )}
 
@@ -134,7 +140,7 @@ export default function Register() {
 
           <p className="text-center text-sm text-gray-500 mt-6">
             Already have an account?{' '}
-            <Link to="/login" className="text-brand-400 hover:text-brand-300 transition-colors">Sign in</Link>
+            <Link to="/login" state={state} className="text-brand-400 hover:text-brand-300 transition-colors">Sign in</Link>
           </p>
         </div>
       </motion.div>

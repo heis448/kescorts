@@ -13,6 +13,7 @@ import Seo from '../components/Seo'
 import ShareButton from '../components/ui/ShareButton'
 import { SITE } from '../utils/site'
 import { waDigits, telHref } from '../utils/phone'
+import AuthPrompt from '../components/ui/AuthPrompt'
 
 const TIER_STYLES = {
   VIP:         'badge-vip',
@@ -32,6 +33,7 @@ export default function EscortProfile() {
   const [loading, setLoading]       = useState(true)
   const [starting, setStarting]     = useState(false)
   const [revealing, setRevealing]   = useState(false)
+  const [authPrompt, setAuthPrompt] = useState(null)   // { title, subtitle } when a visitor needs to sign up / in
   const [activeTab, setActiveTab]   = useState('about')
   const [favourited, setFavourited] = useState(false)
   const [reviews, setReviews]       = useState([])
@@ -57,9 +59,13 @@ export default function EscortProfile() {
     }
   }, [uuid])
 
-  // Numbers are hidden: a logged-in client pays stars once per escort to unlock WhatsApp / Call
+  const MEMBERS_ONLY = 'Chat and contact unlock are for member accounts. Sign in with a member account to message models.'
+  const askToJoin = (title, subtitle) => setAuthPrompt({ title, subtitle })
+
+  // Numbers are hidden: a logged-in member pays stars once per model to unlock WhatsApp / Call
   const revealPhone = async () => {
-    if (!user) return navigate('/login')
+    if (!user) return askToJoin(`Unlock ${escort.name || 'this'} contact`, 'Create a free member account (or sign in) to unlock her WhatsApp / phone number.')
+    if (user.role !== 'client') return toast.error(MEMBERS_ONLY)
     setRevealing(true)
     try {
       const { data } = await api.post(`/profile/${uuid}/reveal-phone`)
@@ -74,7 +80,8 @@ export default function EscortProfile() {
   }
 
   const startChat = async () => {
-    if (!user) return navigate('/login')
+    if (!user) return askToJoin(`Chat with ${escort.name || 'her'}`, 'Create a free member account (or sign in) to message models.')
+    if (user.role !== 'client') return toast.error(MEMBERS_ONLY)
     setStarting(true)
     try {
       const { data } = await api.post(`/chat/thread/${uuid}`)
@@ -91,7 +98,8 @@ export default function EscortProfile() {
   }
 
   const toggleFavourite = async () => {
-    if (!user) return navigate('/login')
+    if (!user) return askToJoin('Save to favourites', 'Create a free member account (or sign in) to save models you like.')
+    if (user.role !== 'client') return toast.error('Only members can favourite models. Sign in with a member account.')
     try {
       const { data } = await api.post(`/favourites/${uuid}`)
       setFavourited(data.favourited)
@@ -100,7 +108,8 @@ export default function EscortProfile() {
   }
 
   const submitReview = async () => {
-    if (!user) return navigate('/login')
+    if (!user) return askToJoin('Write a review', 'Create a free member account (or sign in) to leave a review.')
+    if (user.role !== 'client') return toast.error('Only members can leave reviews. Sign in with a member account.')
     setSubmittingReview(true)
     try {
       const { data } = await api.post(`/reviews/escort/${uuid}`, reviewForm)
@@ -156,6 +165,7 @@ export default function EscortProfile() {
         path={`/escort/${uuid}`}
         image={photos[0]?.url}
       />
+      <AuthPrompt open={!!authPrompt} onClose={() => setAuthPrompt(null)} title={authPrompt?.title} subtitle={authPrompt?.subtitle} from={`/escort/${uuid}`} />
       <div className="flex items-center justify-between mb-6">
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-gray-500 hover:text-white transition-colors">
           <ChevronLeft size={16} /> Back
@@ -262,7 +272,7 @@ export default function EscortProfile() {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <p className="text-sm font-medium text-white">{r.client_name || 'Client'}</p>
+                          <p className="text-sm font-medium text-white">{r.client_name || 'Member'}</p>
                           <span className="text-xs text-gray-600">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</span>
                         </div>
                         <p className="text-amber-400 text-sm">{STARS_DISPLAY(r.rating)}</p>
@@ -279,7 +289,7 @@ export default function EscortProfile() {
                         <div>
                           <p className="text-xs text-gray-500">
                             <span className={`font-medium ${reply.author_role === 'escort' ? 'text-brand-400' : 'text-white'}`}>
-                              {reply.author_name || (reply.author_role === 'escort' ? 'Escort' : 'Client')}
+                              {reply.author_name || (reply.author_role === 'escort' ? 'Model' : 'Member')}
                             </span>
                             {reply.author_role === 'escort' && <span className="ml-1 text-brand-500">· Owner</span>}
                           </p>

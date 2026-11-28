@@ -47,7 +47,7 @@ export default function Escorts() {
     nationality: '',
     min_rate:    '',
     max_rate:    '',
-    online:      false,
+    online:      searchParams.get('online') === '1',
     services:    '',
   })
 
@@ -80,6 +80,7 @@ export default function Escorts() {
     const newFilters = {
       county: searchParams.get('county') || cityName,
       q:      searchParams.get('q') || '',
+      online: searchParams.get('online') === '1',
     }
     setFilters(prev => {
       const changed = Object.keys(newFilters).some(k => newFilters[k] !== prev[k])

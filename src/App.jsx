@@ -26,6 +26,7 @@ import Wallet        from './pages/Wallet'
 import ChatPage      from './pages/ChatPage'
 import BlogPage      from './pages/BlogPage'
 import SponsorStats  from './pages/SponsorStats'
+import Sponsored     from './pages/Sponsored'
 import BlogPost      from './pages/BlogPost'
 import MatchPage     from './pages/MatchPage'
 import MatchProfile  from './pages/MatchProfile'
@@ -47,7 +48,8 @@ import AdminMedia        from './pages/admin/AdminMedia'
 // ── Route guards ──────────────────────────────────────────────────
 const ProtectedRoute = ({ children, role }) => {
   const { user, token, loading } = useAuthStore()
-  if (!token) return <Navigate to="/login" replace />
+  const { pathname, search } = useLocation()
+  if (!token) return <Navigate to="/login" replace state={{ from: pathname + search }} />
   // Only show spinner on initial load when user hasn't loaded yet
   if (!user && loading) return (
     <div className="min-h-screen flex items-center justify-center bg-dark-950">
@@ -118,6 +120,7 @@ export default function App() {
         <Route path="/blog/:slug"  element={<PublicLayout><BlogPost /></PublicLayout>} />
         <Route path="/match"       element={<PublicLayout><MatchPage /></PublicLayout>} />
         <Route path="/match/:uuid" element={<PublicLayout><MatchProfile /></PublicLayout>} />
+        <Route path="/sponsored" element={<PublicLayout><Sponsored /></PublicLayout>} />
         <Route path="/sponsor-stats/:token" element={<PublicLayout><SponsorStats /></PublicLayout>} />
         <Route path="/ad-stats/:token" element={<PublicLayout><SponsorStats kind="ads" /></PublicLayout>} />
         <Route path="/login"       element={<PublicLayout><Login /></PublicLayout>} />

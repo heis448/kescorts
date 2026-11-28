@@ -28,6 +28,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-500">
               <li><Link to="/escorts" className="hover:text-brand-400 transition-colors">All Escorts</Link></li>
               <li><Link to="/classifieds" className="hover:text-brand-400 transition-colors">Classifieds</Link></li>
+              <li><Link to="/sponsored" className="hover:text-brand-400 transition-colors">Sponsored</Link></li>
             </ul>
           </div>
           <div>

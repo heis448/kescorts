@@ -1,4 +1,5 @@
-import { MapPin, Phone, ExternalLink } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { MapPin, Phone, ExternalLink, ArrowRight } from 'lucide-react'
 import api from '../../utils/api'
 import LazyImage from '../ui/LazyImage'
 import { ExpandableMedia } from '../ui/MediaGallery'
@@ -8,14 +9,14 @@ import { telHref } from '../../utils/phone'
 import ScrollRail from '../ui/ScrollRail'
 
 // Every active sponsor, in a swipeable row. (One in-feed slot can only show one at a time; this shows them all.)
-function SponsoredMini({ s }) {
+export function SponsoredMini({ s, fluid = false }) {
   const media = mediaOf(s)
   const wa = s.link_url?.includes('wa.me')
   const seen = useImpression('sponsored', s.id)
   return (
     <div ref={seen} data-testid="sponsored-mini"
       onClick={() => { trackSponsored(s.id, wa ? 'whatsapp' : 'link'); openUrl(s.link_url) }}
-      className={`w-[72vw] max-w-[270px] sm:w-64 flex-shrink-0 snap-start rounded-2xl overflow-hidden bg-dark-800 border border-amber-400/30 flex flex-col ${s.link_url ? 'cursor-pointer active:scale-[.98]' : ''} transition`}>
+      className={`${fluid ? 'w-full' : 'w-[72vw] max-w-[270px] sm:w-64 flex-shrink-0 snap-start'} rounded-2xl overflow-hidden bg-dark-800 border border-amber-400/30 flex flex-col ${s.link_url ? 'cursor-pointer active:scale-[.98]' : ''} transition`}>
       <ExpandableMedia
         items={media}
         onOpen={() => trackSponsored(s.id, 'open')}
@@ -59,7 +60,10 @@ export default function SponsoredRail({ items = [] }) {
     <section className="mt-5" data-testid="sponsored-rail">
       <div className="max-w-7xl mx-auto px-4 flex items-center justify-between mb-3">
         <h2 className="flex items-center gap-2 text-base font-bold text-white">Sponsored <span className="text-[10px] font-semibold text-amber-400 border border-amber-400/40 rounded-full px-2 py-0.5">{items.length}</span></h2>
-        {items.length > 1 && <span className="text-[11px] text-gray-500 md:hidden">Swipe →</span>}
+        <div className="flex items-center gap-3">
+          {items.length > 1 && <span className="text-[11px] text-gray-500 md:hidden">Swipe →</span>}
+          <Link to="/sponsored" className="text-xs text-brand-400 flex items-center gap-1" data-testid="sponsored-see-all">See all <ArrowRight size={12} /></Link>
+        </div>
       </div>
       <ScrollRail className="flex gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar px-4 pb-1">
         {items.map(s => <SponsoredMini key={s.id} s={s} />)}

@@ -159,18 +159,18 @@ export default function AdminStars() {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {[
-                { key: 'welcome_stars',          label: 'Welcome Stars (new clients)',    type: 'number', desc: 'Free stars on signup' },
-                { key: 'stars_per_message',      label: 'Stars per Message (client pays)',type: 'number', desc: 'Price of one charge (also the chat-unlock fee)' },
+                { key: 'welcome_stars',          label: 'Welcome Stars (new members)',    type: 'number', desc: 'Free stars on signup' },
+                { key: 'stars_per_message',      label: 'Stars per Message (member pays)',type: 'number', desc: 'Price of one charge (also the chat-unlock fee)' },
                 { key: 'chat_chars_per_charge',  label: 'Characters per Charge',          type: 'number', desc: 'One charge covers this many characters. 200 = 5 stars up to 200 chars, 10 up to 400…' },
-                { key: 'chat_max_message_length',label: 'Max Message Length (characters)',type: 'number', desc: 'Longest message a client can send' },
-                { key: 'chat_escort_share_pct',  label: 'Escort Share (%)',               type: 'number', desc: 'Share of the purchased stars a client pays that the escort earns (bonus-star messages earn nothing)' },
-                { key: 'phone_reveal_stars',     label: 'Unlock Contact Price (stars)',   type: 'number', desc: 'Stars a client pays once per escort to see her WhatsApp / phone number. The escort earns the same share % as for messages' },
+                { key: 'chat_max_message_length',label: 'Max Message Length (characters)',type: 'number', desc: 'Longest message a member can send' },
+                { key: 'chat_escort_share_pct',  label: 'Model Share (%)',               type: 'number', desc: 'Share of the purchased stars a member pays that the model earns (bonus-star messages earn nothing)' },
+                { key: 'phone_reveal_stars',     label: 'Unlock Contact Price (stars)',   type: 'number', desc: 'Stars a member pays once per model to see her WhatsApp / phone number. The escort earns the same share % as for messages' },
                 { key: 'stars_to_kes_rate',      label: 'Stars → KSh Rate',               type: 'number', desc: 'KSh value of 1 star (e.g. 0.5)' },
                 { key: 'min_cashout_stars',      label: 'Minimum Cashout (stars)',        type: 'number', desc: 'Min stars to request withdrawal' },
                 { key: 'referral_bonus_stars',   label: 'Referral Bonus (stars)',         type: 'number', desc: 'Stars for referring a friend' },
                 { key: 'boost_price_kes',        label: 'Listing Boost Price (KSh)',      type: 'number', desc: 'What an escort pays for one boost' },
                 { key: 'boost_hours',            label: 'Boost Duration (hours)',         type: 'number', desc: 'Hours of top placement per boost' },
-                { key: 'stars_first_bonus_pct',  label: 'First-Purchase Bonus (%)',       type: 'number', desc: 'Extra stars on a client\'s first purchase (0 = off)' },
+                { key: 'stars_first_bonus_pct',  label: 'First-Purchase Bonus (%)',       type: 'number', desc: 'Extra stars on a member\'s first purchase (0 = off)' },
               ].map(({ key, label, type, desc }) => (
                 <div key={key}>
                   <label className="text-xs text-gray-400 mb-1 block font-medium">{label}</label>
@@ -194,7 +194,7 @@ export default function AdminStars() {
                   </div>
                   <div>
                     <p className="text-sm text-white font-medium">Referral System</p>
-                    <p className="text-xs text-gray-500">Enable clients to earn stars by referring friends</p>
+                    <p className="text-xs text-gray-500">Enable members to earn stars by referring friends</p>
                   </div>
                 </label>
               </div>

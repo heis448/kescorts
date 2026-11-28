@@ -3,6 +3,7 @@ import { Search, Ban, CheckCircle, UserCheck, UserX, Loader2, Crown, X } from 'l
 import { format } from 'date-fns'
 import api from '../../utils/api'
 import toast from 'react-hot-toast'
+import { roleLabel, roleLabelFull } from '../../utils/roles'
 
 export default function AdminUsers() {
   const [users, setUsers]   = useState([])
@@ -97,8 +98,8 @@ export default function AdminUsers() {
         <div className="flex gap-1 bg-dark-800 border border-dark-600 rounded-lg p-1">
           {['', 'escort', 'client', 'admin'].map(r => (
             <button key={r} onClick={() => setRole(r)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors capitalize ${role === r ? 'bg-dark-600 text-white' : 'text-gray-500 hover:text-white'}`}>
-              {r || 'All'}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${role === r ? 'bg-dark-600 text-white' : 'text-gray-500 hover:text-white'}`}>
+              {r ? roleLabel(r) : 'All'}
             </button>
           ))}
         </div>
@@ -130,7 +131,7 @@ export default function AdminUsers() {
                         u.role === 'admin'  ? 'bg-red-500/10 text-red-400 border-red-500/20' :
                         u.role === 'escort' ? 'bg-pink-500/10 text-pink-400 border-pink-500/20' :
                         'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                      }`}>{u.role}</span>
+                      }`}>{roleLabelFull(u.role)}</span>
                     </td>
                     <td className="px-4 py-3">
                       {u.role === 'escort' ? (
