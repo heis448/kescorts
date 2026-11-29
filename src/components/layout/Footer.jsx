@@ -20,7 +20,7 @@ export default function Footer() {
               <span className="font-display font-bold text-white">RedRoom254</span>
             </div>
             <p className="text-sm text-gray-500 leading-relaxed">
-              Kenya's premium escorts services directory. Safe, discreet, and verified ✅.
+              Match · Connect · Enjoy. Verified models and escorts across Kenya, private and mobile-first.
             </p>
           </div>
           <div>

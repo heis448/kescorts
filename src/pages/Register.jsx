@@ -64,7 +64,7 @@ export default function Register() {
         <div className="text-center mb-8">
           <img src="/logo.jpg" alt="RedRoom254" className="w-40 h-40 mx-auto mb-4 rounded-full object-cover shadow-lg shadow-black/50 select-none" draggable="false" />
           <h1 className="font-display font-bold text-3xl text-white mb-2">Create Account</h1>
-          <p className="text-gray-500">{state?.reason ? `Join free — ${state.reason.replace(/^./, c => c.toLowerCase())}` : 'Join RedRoom254 today'}</p>
+          <p className="text-gray-500">{state?.reason ? `Join free — ${state.reason.replace(/^./, c => c.toLowerCase())}` : 'Match · Connect · Enjoy'}</p>
         </div>
 
         <div className="card p-8">

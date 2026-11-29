@@ -18,6 +18,7 @@ import FeaturedRail from '../components/home/FeaturedRail'
 import SponsoredRail from '../components/home/SponsoredRail'
 import { buildFeed } from '../components/home/FeedCards'
 import ScrollRail from '../components/ui/ScrollRail'
+import SponsoredBlock from '../components/home/SponsoredBlock'
 
 const PAGE = 20
 const arr = (x) => (Array.isArray(x) ? x : [])
@@ -45,8 +46,8 @@ function GuestHero() {
     <section className="max-w-7xl mx-auto px-4 pt-3">
       <div className="rounded-2xl bg-gradient-to-br from-brand-600/25 via-dark-800 to-dark-800 border border-brand-500/20 p-4 flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <h1 className="font-display font-bold text-lg sm:text-2xl leading-tight text-white">Verified escorts across Kenya</h1>
-          <p className="text-xs sm:text-sm text-gray-400 mt-1">Chat directly. Discreet, classy, premium.</p>
+          <h1 className="font-display font-bold text-lg sm:text-2xl leading-tight text-white">Meet verified models &amp; escorts across Kenya</h1>
+          <p className="text-xs sm:text-sm text-gray-400 mt-1">Match · Connect · Enjoy. Chat directly and privately.</p>
         </div>
         <div className="flex flex-col items-stretch gap-1.5 flex-shrink-0">
           <Link to="/register" className="btn-primary text-xs sm:text-sm py-2 px-4 text-center">Join free</Link>
@@ -60,7 +61,7 @@ function GuestHero() {
 function WhyUs() {
   const items = [
     { icon: Shield,        title: 'Verified profiles', text: 'Real people, checked by our team.' },
-    { icon: MessageCircle, title: 'Chat directly',     text: 'Message escorts privately, no middlemen.' },
+    { icon: MessageCircle, title: 'Chat directly',     text: 'Message models privately, no middlemen.' },
     { icon: Zap,           title: 'Fast & discreet',   text: 'Simple, private, mobile-first.' },
   ]
   return (
@@ -174,19 +175,21 @@ function HomeContent() {
   }, [sponsored])
   const sponsoredRail = shuffled.slice(0, 15)                                        // everyone, swipeable
   const sponsoredFeed = shuffled.length > 3 ? shuffled.slice(3) : shuffled            // in-feed cards lead with different ones
-  const feed = useMemo(() => buildFeed(rest, sponsoredFeed, ads), [rest.length, sponsoredFeed, ads]) // eslint-disable-line
+  // "More sponsored" block: starts after the first 6 (already in the top row) and wraps round, so different sponsors show
+  const blockItems = useMemo(() => (shuffled.length > 6 ? [...shuffled.slice(6), ...shuffled.slice(0, 6)].slice(0, 8) : shuffled), [shuffled])
+  const feed = useMemo(() => buildFeed(rest, sponsoredFeed, ads, <SponsoredBlock key="s-block" items={blockItems} />), [rest.length, sponsoredFeed, ads, blockItems]) // eslint-disable-line
 
   return (
     <PullToRefresh onRefresh={() => fetchAll({ feed: true })}>
       <div className="page-enter pb-6">
         <Seo
-          title="RedRoom254 — Find Escorts in Nairobi, Mombasa, Kisumu & More"
-          description="Browse escort profiles across Kenya. Filter by city, chat directly and find your match."
+          title="RedRoom254 — Find Escorts & Models in Nairobi, Mombasa, Kisumu & More"
+          description="Browse verified escort and model profiles across Kenya. Match, connect and chat directly and privately."
           path="/"
           jsonLd={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'RedRoom254', url: SITE }}
         />
 
-        {user ? <h1 className="sr-only">Escorts in Kenya</h1> : <GuestHero />}
+        {user ? <h1 className="sr-only">Escorts and models in Kenya</h1> : <GuestHero />}
 
         <StoriesRow stories={stories} online={online} onOpenStory={setActiveStory} />
         <AnnouncementBar announcements={announcements} />

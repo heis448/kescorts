@@ -69,8 +69,9 @@ export function AdCard({ ad }) {
 //    end, so a Sponsored card or an Ad is ALWAYS visible, however few profiles there are.
 export const FIRST_SLOT_AFTER = 6
 export const SLOT_EVERY = 8
+export const BLOCK_AFTER = 12   // the multi-row "More sponsored" block sits after the 12th profile
 
-export function buildFeed(profiles, sponsored = [], ads = []) {
+export function buildFeed(profiles, sponsored = [], ads = [], block = null) {
   const usableAds = ads.filter(a => mediaOf(a).length)
   const n = profiles.length
   const first = Math.min(FIRST_SLOT_AFTER, Math.max(1, Math.floor(n / 2)))
@@ -89,6 +90,7 @@ export function buildFeed(profiles, sponsored = [], ads = []) {
   profiles.forEach((p, idx) => {
     nodes.push(<EscortCard key={p.uuid} escort={p} index={idx % 8} />)
     const k = idx + 1
+    if (block && k === BLOCK_AFTER && idx < n - 1) nodes.push(block)
     if (idx < n - 1 && k >= first && (k - first) % SLOT_EVERY === 0) {
       const got = pick()
       if (got?.type === 's') nodes.push(<SponsoredCard key={`s-${k}`} s={got.item} />)
