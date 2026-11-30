@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Plus, Edit2, Trash2, Image, Eye, EyeOff, CheckCircle, X, Loader2, Upload } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
 import BlueTick from '../../components/ui/BlueTick'
+import MediaUploader from '../../components/ui/MediaUploader'
+import { compressImage } from '../../utils/compressImage'
 
 const EMPTY = {
   name:'', age:'', county:'', city:'', about:'', description:'',
@@ -18,6 +20,7 @@ function ProfileForm({ initial, onSave, onClose }) {
     languages: Array.isArray(initial?.languages) ? initial.languages.join(', ') : (initial?.languages || ''),
   }))
   const [saving, setSaving] = useState(false)
+  const [pending, setPending] = useState([])   // photos/videos chosen while creating a new profile
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
@@ -33,7 +36,7 @@ function ProfileForm({ initial, onSave, onClose }) {
         rate: form.rate ? parseInt(form.rate) : null,
         reveal_price_kes: parseInt(form.reveal_price_kes) || 200,
       }
-      await onSave(payload)
+      await onSave(payload, pending)
       onClose()
     } catch (err) {
       toast.error(err.response?.data?.error || 'Failed to save')
@@ -104,6 +107,11 @@ function ProfileForm({ initial, onSave, onClose }) {
               <input className={inp} type="number" value={form.rate} onChange={e => set('rate', e.target.value)} placeholder="5000" />
             </div>
           </div>
+
+          {/* Photos & videos — upload right here when creating (for an existing profile use the Media button on its card) */}
+          {!initial?.id && (
+            <MediaUploader items={pending} onChange={setPending} label="Photos & Videos" maxImages={12} maxVideos={4} hint="first photo becomes the cover" />
+          )}
 
           <div>
             <label className="text-xs text-gray-400 mb-1 block">About (tagline)</label>
@@ -183,6 +191,32 @@ function MediaManager({ profile, onClose }) {
   const [type, setType]     = useState('image')
   const [isCover, setIsCover] = useState(false)
   const [adding, setAdding] = useState(false)
+  const [uploading, setUploading] = useState(null)
+  const [showLink, setShowLink] = useState(false)
+  const fileRef = useRef()
+
+  const uploadFiles = async (fileList) => {
+    const files = Array.from(fileList || []).filter(f => /^(image|video)\//.test(f.type))
+    if (!files.length) return
+    setUploading({ done: 0, total: files.length })
+    let hasCover = media.some(m => m.is_cover)
+    for (const file of files) {
+      try {
+        const isVideo = file.type.startsWith('video/')
+        const fd = new FormData()
+        fd.append('file', isVideo ? file : await compressImage(file))
+        const { data } = await api.post('/media/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+        const cover = !isVideo && !hasCover
+        await api.post(`/match/admin/profiles/${profile.id}/media`, { url: data.url, media_type: isVideo ? 'video' : 'image', is_cover: cover })
+        if (cover) hasCover = true
+      } catch { toast.error(`Could not upload ${file.name}`) }
+      setUploading(u => ({ ...u, done: u.done + 1 }))
+    }
+    setUploading(null)
+    if (fileRef.current) fileRef.current.value = ''
+    await load()
+    toast.success('Uploaded')
+  }
 
   const load = async () => {
     const { data } = await api.get(`/match/admin/profiles/${profile.id}`)
@@ -219,9 +253,24 @@ function MediaManager({ profile, onClose }) {
         </div>
 
         <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-          {/* Add form */}
-          <div className="bg-dark-700 rounded-xl p-4 space-y-3">
-            <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Add Media</p>
+          {/* Upload from the phone / computer */}
+          <div role="button" tabIndex={0} data-testid="match-dropzone"
+            onClick={() => !uploading && fileRef.current?.click()}
+            onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !uploading) { e.preventDefault(); fileRef.current?.click() } }}
+            onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (!uploading) uploadFiles(e.dataTransfer.files) }}
+            className="rounded-2xl border-2 border-dashed border-dark-500 hover:border-brand-500 hover:bg-dark-700/40 px-4 py-5 text-center cursor-pointer transition-all">
+            {uploading ? (
+              <div className="flex flex-col items-center gap-1.5 text-gray-300"><Loader2 size={22} className="animate-spin text-brand-400" /><p className="text-sm font-medium">Uploading {Math.min(uploading.done + 1, uploading.total)} of {uploading.total}…</p></div>
+            ) : (
+              <div className="flex flex-col items-center gap-1.5"><Upload size={20} className="text-brand-400" /><p className="text-sm font-semibold text-white">Upload photos or videos</p><p className="text-xs text-gray-500">Tap to choose from your phone, or drag files here. The first photo becomes the cover.</p></div>
+            )}
+          </div>
+          <input ref={fileRef} type="file" multiple accept="image/*,video/*" className="hidden" onChange={e => uploadFiles(e.target.files)} />
+          <button type="button" onClick={() => setShowLink(s => !s)} className="text-xs text-brand-400 hover:text-brand-300">{showLink ? 'Hide link option' : 'Or add by link'}</button>
+
+          {/* Add by link */}
+          <div className={`bg-dark-700 rounded-xl p-4 space-y-3 ${showLink ? '' : 'hidden'}`}>
+            <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">Add by link</p>
             <input
               className="w-full bg-dark-600 border border-dark-500 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-brand-500"
               value={url} onChange={e => setUrl(e.target.value)}
@@ -291,12 +340,19 @@ export default function AdminMatch() {
 
   useEffect(() => { load() }, [])
 
-  const save = async (payload) => {
+  const save = async (payload, media = []) => {
     if (editing?.id) {
       await api.put(`/match/admin/profiles/${editing.id}`, payload)
       toast.success('Updated')
     } else {
-      await api.post('/match/admin/profiles', payload)
+      const { data: created } = await api.post('/match/admin/profiles', payload)
+      let coverSet = false
+      for (const m of (media || [])) {
+        const isVideo = m.type === 'video'
+        const cover = !isVideo && !coverSet
+        await api.post(`/match/admin/profiles/${created.id}/media`, { url: m.url, media_type: isVideo ? 'video' : 'image', is_cover: cover }).catch(() => toast.error('A file could not be attached'))
+        if (cover) coverSet = true
+      }
       toast.success('Created')
     }
     await load()

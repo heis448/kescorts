@@ -311,7 +311,7 @@ export default function MatchProfile() {
           <Link to="/match" className="flex items-center gap-1 text-gray-400 hover:text-white text-sm transition-colors">
             <ChevronLeft size={16} /> Back to Match
           </Link>
-          <ShareButton title={`${profile.name} on RedRoom254`} text={`Take a look at ${profile.name} on RedRoom254`} url={`${SITE}/match/${profile.uuid || uuid}`} />
+          <ShareButton title={`${profile.name}${profile.city || profile.county ? ` in ${profile.city || profile.county}` : ''} | RedRoom254`} text={`${profile.name}${profile.age ? `, ${profile.age}` : ''}${profile.city || profile.county ? ` · ${profile.city || profile.county}` : ''} on RedRoom254`} url={`${SITE}/match/${profile.uuid || uuid}`} />
         </div>
 
         {/* Gallery */}

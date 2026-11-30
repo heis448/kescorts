@@ -170,7 +170,7 @@ export default function EscortProfile() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-gray-500 hover:text-white transition-colors">
           <ChevronLeft size={16} /> Back
         </button>
-        <ShareButton title={`${escort.name} on RedRoom254`} text={`Check out ${escort.name} on RedRoom254`} url={`${SITE}/escort/${uuid}`} />
+        <ShareButton title={`${escort.name}${escort.city || escort.county ? ` in ${escort.city || escort.county}` : ''} | RedRoom254`} text={`${escort.name}${escort.age ? `, ${escort.age}` : ''}${escort.city || escort.county ? ` · ${escort.city || escort.county}` : ''} on RedRoom254`} url={`${SITE}/escort/${uuid}`} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

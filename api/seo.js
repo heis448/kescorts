@@ -13,13 +13,32 @@ module.exports = async (req, res) => {
       const where = e.city || e.county || 'Kenya'
       const bio = String(e.bio || '').replace(/\s+/g, ' ').trim()
       const photos = Array.isArray(e.photos) ? e.photos : []
+      const main = photos.find(p => p.is_primary) || photos[0]          // the profile picture, not just whichever photo comes first
+      // What shows in a WhatsApp / Facebook / Google card: name + place in the title, then age · place · rate, then the bio
+      const facts = [e.age ? `${e.age} yrs` : null, where, e.incalls_rate ? `KSh ${Number(e.incalls_rate).toLocaleString('en-KE')}/hr` : null].filter(Boolean).join(' · ')
       page = {
         title: `${e.name || 'Escort'} in ${where} | RedRoom254`,
-        description: (bio || `View ${e.name || 'this'} profile on RedRoom254.`).slice(0, 155),
+        description: `${facts}${bio ? '. ' + bio : '. View this profile on RedRoom254.'}`.slice(0, 158),
         path: `/escort/${id}`,
-        image: photos[0]?.url,
-        jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: e.name, address: where, image: photos[0]?.url } },
+        image: main?.url,
+        jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: e.name, address: where, image: main?.url } },
         body: `<main><h1>${esc(e.name || 'Escort')} — ${esc(where)}</h1><p>${esc(bio.slice(0, 400))}</p><p><a href="/escorts">Browse all escorts</a></p></main>`
+      }
+    } else if (type === 'match') {
+      // Find Your Match profiles get a proper share card too (name, age, place, tagline, cover photo — never contact details)
+      const m = await getJSON(`/match/${encodeURIComponent(id)}`)
+      const where = m.city || m.county || 'Kenya'
+      const media = Array.isArray(m.media) ? m.media.filter(x => x && x.media_type !== 'video') : []
+      const cover = media.find(x => x.is_cover) || media[0]
+      const services = Array.isArray(m.services) ? m.services.slice(0, 3).join(', ') : ''
+      const blurb = [m.about, services].filter(Boolean).join(' · ')
+      page = {
+        title: `${m.name || 'Profile'}${m.age ? ', ' + m.age : ''} in ${where} | RedRoom254`,
+        description: (blurb || `Meet ${m.name || 'this person'} on RedRoom254.`).slice(0, 158),
+        path: `/match/${id}`,
+        image: cover?.url,
+        jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: m.name, address: where, image: cover?.url } },
+        body: `<main><h1>${esc(m.name || 'Profile')} — ${esc(where)}</h1><p>${esc(blurb.slice(0, 300))}</p><p><a href="/match">Find your match</a></p></main>`
       }
     } else if (type === 'city') {
       const city = cityFromSlug(id)

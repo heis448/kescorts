@@ -174,31 +174,30 @@ export default function AdminAds() {
                 <input className="input" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Ad title" />
               </div>
               <div>
-                <label className="text-xs text-gray-500 mb-1 block">Link URL (optional)</label>
-                <input className="input" value={form.link_url} onChange={e => setForm({ ...form, link_url: e.target.value })} placeholder="https://..." />
+                <label className="text-xs text-gray-500 mb-1 block">Placement</label>
+                <select className="input text-sm" value={form.placement} onChange={e => setForm({ ...form, placement: e.target.value })}>
+                  {PLACEMENTS.map(p => <option key={p} value={p}>{AD_SIZES[p].label}</option>)}
+                </select>
+                <p className="text-[11px] text-gray-500 mt-1.5">Images are shown in full, never cropped.</p>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Placement</label>
-                  <select className="input text-sm" value={form.placement} onChange={e => setForm({ ...form, placement: e.target.value })}>
-                    {PLACEMENTS.map(p => <option key={p} value={p}>{AD_SIZES[p].label}</option>)}
-                  </select>
-                  <p className="text-[11px] text-gray-500 mt-1.5">Best image: <span className="text-gray-300">{AD_SIZES[form.placement]?.rec}</span>. Shown in full, never cropped.</p>
-                </div>
-                <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Expires</label>
-                  <input type="date" className="input" value={form.ends_at} onChange={e => setForm({ ...form, ends_at: e.target.value })} />
-                </div>
-              </div>
-
               {/* Media */}
               <MediaUploader
                 items={mediaItems}
                 onChange={setMediaItems}
                 label="Images & Videos"
+                hint={`Best: ${AD_SIZES[form.placement]?.rec}`}
                 maxImages={5}
                 maxVideos={2}
               />
+
+              <div>
+                <label className="text-xs text-gray-500 mb-1 block">Link URL (optional)</label>
+                <input className="input" value={form.link_url} onChange={e => setForm({ ...form, link_url: e.target.value })} placeholder="https://..." />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500 mb-1 block">Expires</label>
+                <input type="date" className="input" value={form.ends_at} onChange={e => setForm({ ...form, ends_at: e.target.value })} />
+              </div>
 
               {/* Preview */}
               {mediaItems.length > 0 && (
