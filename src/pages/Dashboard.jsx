@@ -76,6 +76,8 @@ export default function Dashboard() {
   const [clientPhotos, setClientPhotos] = useState([])
   const [uploadingClientPhoto, setUploadingClientPhoto] = useState(false)
   const clientPhotoRef = useRef()
+  const [memberName, setMemberName] = useState('')
+  const [savingName, setSavingName] = useState(false)
   const [camera, setCamera] = useState(null)   // which upload the live camera is open for: gallery | story | verify | client
 
   // Verification (escort)
@@ -301,14 +303,28 @@ export default function Dashboard() {
     if (clientPhotoRef.current) clientPhotoRef.current.value = ''
   }
 
+  // ── Member display name ─────────────────────────────────────
+  useEffect(() => { setMemberName(user?.name || '') }, [user?.name])
+  const saveMemberName = async () => {
+    const name = memberName.trim()
+    if (name.length < 2) return toast.error('Enter at least 2 characters')
+    setSavingName(true)
+    try {
+      await api.put('/auth/profile', { name })
+      await useAuthStore.getState().fetchMe(true)
+      toast.success('Name updated')
+    } catch (err) { toast.error(err.response?.data?.error || 'Could not save name') }
+    setSavingName(false)
+  }
+
   // ── Verification handler ───────────────────────────────────
   // Verification needs a LIVE camera photo (no gallery): open the camera only once the form passes the age check
   const openVerificationCamera = () => {
     if (verificationForm.age && parseInt(verificationForm.age) < 18) { toast.error('You must be 18 or older to be verified.'); return }
     setCamera('verify')
   }
-  const handleVerificationUpload = (e) => submitVerificationFile(e.target.files?.[0])
-  const submitVerificationFile = async (file) => {
+  const handleVerificationUpload = (e) => submitVerificationFile(e.target.files?.[0], 'upload')
+  const submitVerificationFile = async (file, source = 'camera') => {
     if (!file) return
 
     if (verificationForm.age && parseInt(verificationForm.age) < 18) {
@@ -319,6 +335,7 @@ export default function Dashboard() {
     setUploadingVerification(true)
     const form = new FormData()
     form.append('photo', await compressImage(file))
+    form.append('photo_source', source)   // 'camera' = live selfie, 'upload' = chosen from gallery (reviewed more carefully)
     Object.entries(verificationForm).forEach(([k, v]) => form.append(k, v ?? ''))
     try {
       const { data } = await api.post('/verification', form, { headers: { 'Content-Type': 'multipart/form-data' } })
@@ -655,6 +672,21 @@ export default function Dashboard() {
                 </div>
               )}
 
+              {/* Display name (member) */}
+              {!isEscort && (
+                <div className="bg-dark-800 border border-dark-700 rounded-2xl p-4" data-testid="member-name-card">
+                  <label className="text-sm font-medium text-white block">Your name</label>
+                  <p className="text-xs text-gray-500 mt-0.5 mb-2">Shown to models in chat and on your reviews</p>
+                  <div className="flex gap-2">
+                    <input type="text" className="input flex-1" maxLength={40} placeholder="e.g. John" value={memberName}
+                      onChange={e => setMemberName(e.target.value)} onKeyDown={e => e.key === 'Enter' && saveMemberName()} />
+                    <button onClick={saveMemberName} disabled={savingName || memberName.trim() === (user?.name || '')} className="btn-primary text-sm px-4">
+                      {savingName ? <Loader2 size={14} className="animate-spin" /> : 'Save'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {(isEscort ? [
                   { icon: Eye,    label: 'Profile Views', value: stats?.profile_views || 0,                          color: 'text-blue-400',   bg: 'bg-blue-500/10'   },
@@ -802,8 +834,8 @@ export default function Dashboard() {
                   <div className="sm:col-span-2">
                     <label className="text-xs text-gray-500 mb-1.5 block font-medium">Who can reach me</label>
                     <select className="input" value={profile.contact_mode || 'both'} onChange={e => setProfile({...profile,contact_mode:e.target.value})}>
-                      <option value="both">WhatsApp + Call (members pay stars to unlock my number)</option>
-                      <option value="whatsapp">WhatsApp only (members pay stars to unlock)</option>
+                      <option value="both">WhatsApp + Call (members pay stars to reveal my number)</option>
+                      <option value="whatsapp">WhatsApp only (members pay stars to reveal)</option>
                       <option value="chat">Chat only (my number is never shown)</option>
                     </select>
                     <p className="text-xs text-gray-500 mt-1.5">Your number is hidden from the public and from search. A member has to be logged in and pay stars once to see it, and you earn a share of those stars. Chat only keeps it private completely.</p>
@@ -928,7 +960,16 @@ export default function Dashboard() {
                         {uploadingVerification ? <Loader2 size={14} className="animate-spin" /> : <Camera size={14} />}
                         {uploadingVerification ? 'Uploading...' : 'Take Verification Selfie'}
                       </button>
-                      <p className="text-[11px] text-gray-600">Fill in the details above, then take a live selfie with your camera to submit. Photos from your gallery are not accepted. Must be 18+.</p>
+                      <input ref={verificationFileRef} type="file" accept="image/*" className="hidden" onChange={handleVerificationUpload} />
+                      <p className="text-[11px] text-gray-600">Fill in the details above, then take a live selfie holding your ID. Must be 18+.</p>
+                      <div className="rounded-xl bg-dark-700/50 border border-dark-600 p-3 text-xs text-gray-400">
+                        <p>Don't want to use the camera, or it isn't working?</p>
+                        <button type="button" onClick={() => { if (verificationForm.age && parseInt(verificationForm.age) < 18) { toast.error('You must be 18 or older to be verified.'); return } verificationFileRef.current?.click() }}
+                          disabled={uploadingVerification} className="text-brand-400 hover:text-brand-300 underline underline-offset-2 mt-0.5" data-testid="verify-upload">
+                          Upload a photo instead
+                        </button>
+                        <p className="text-gray-500 mt-1">Hold your ID and a paper showing "RedRoom254" and today's date. Uploaded photos are checked more carefully, so approval can take a little longer.</p>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1495,7 +1536,7 @@ export default function Dashboard() {
         const cfg = {
           gallery: { mode: 'photo', facing: 'environment', title: 'Take a photo', onCapture: f => uploadGalleryFiles([f]), onUnavailable: () => openGalleryPicker() },
           story:   { mode: 'both',  facing: 'environment', title: 'New story', maxSeconds: 15, onCapture: f => applyStoryFile(f), onUnavailable: () => storyFileRef.current?.click() },
-          verify:  { mode: 'photo', facing: 'user', guide: 'face', liveOnly: true, title: 'Verification selfie', onCapture: f => submitVerificationFile(f) },
+          verify:  { mode: 'photo', facing: 'user', guide: 'face', title: 'Verification selfie', onCapture: f => submitVerificationFile(f, 'camera'), onUnavailable: () => verificationFileRef.current?.click() },
           client:  { mode: 'photo', facing: 'user', guide: 'face', title: 'Profile selfie', onCapture: f => uploadClientPhotoFile(f), onUnavailable: () => clientPhotoRef.current?.click() },
         }[camera]
         return <CameraCapture open={!!camera} onClose={() => setCamera(null)} {...(cfg || {})} />

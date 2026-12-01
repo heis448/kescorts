@@ -206,7 +206,7 @@ function RevealModal({ profile, onClose, onRevealed }) {
                 <div className="w-14 h-14 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center mx-auto mb-2">
                   <CheckCircle size={26} className="text-green-400" />
                 </div>
-                <p className="text-white font-semibold">Contact Unlocked!</p>
+                <p className="text-white font-semibold">Contact Revealed!</p>
               </div>
 
               <div className="bg-dark-700 rounded-xl p-4 text-center mb-2">
@@ -517,7 +517,7 @@ export default function MatchProfile() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 mb-3">
                   <CheckCircle size={14} className="text-green-400" />
-                  <p className="text-xs text-green-400">Contact unlocked</p>
+                  <p className="text-xs text-green-400">Contact revealed</p>
                 </div>
                 {(revealed.phone || revealed.whatsapp) && (
                   <p className="text-white font-mono font-medium text-lg text-center bg-dark-800 rounded-xl py-3">

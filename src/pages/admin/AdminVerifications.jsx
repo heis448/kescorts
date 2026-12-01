@@ -63,6 +63,9 @@ export default function AdminVerifications() {
               )}
               <div className="p-4">
                 <p className="font-semibold text-white">{v.full_name || v.name || 'Unknown'}</p>
+                {v.photo_source === 'upload'
+                  ? <p className="inline-block mt-1 text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-full px-2 py-0.5">Uploaded photo, not live. Check ID + note with date</p>
+                  : <p className="inline-block mt-1 text-[11px] font-medium text-green-300 bg-green-500/10 border border-green-500/30 rounded-full px-2 py-0.5">Live camera selfie</p>}
                 <p className="text-xs text-gray-500 mb-1">{v.email}</p>
                 <p className="text-xs text-gray-500 mb-3">{v.phone} · Submitted {format(new Date(v.created_at), 'dd MMM yyyy')}</p>
 

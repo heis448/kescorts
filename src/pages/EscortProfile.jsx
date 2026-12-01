@@ -59,23 +59,23 @@ export default function EscortProfile() {
     }
   }, [uuid])
 
-  const MEMBERS_ONLY = 'Chat and contact unlock are for member accounts. Sign in with a member account to message models.'
+  const MEMBERS_ONLY = 'Chat and contact reveal are for member accounts. Sign in with a member account to message models.'
   const askToJoin = (title, subtitle) => setAuthPrompt({ title, subtitle })
 
-  // Numbers are hidden: a logged-in member pays stars once per model to unlock WhatsApp / Call
+  // Numbers are hidden: a logged-in member pays stars once per model to reveal WhatsApp / Call
   const revealPhone = async () => {
-    if (!user) return askToJoin(`Unlock ${escort.name || 'this'} contact`, 'Create a free member account (or sign in) to unlock her WhatsApp / phone number.')
+    if (!user) return askToJoin(escort.name ? `Reveal ${escort.name}'s contact` : 'Reveal her contact', 'Create a free member account (or sign in) to reveal her WhatsApp / phone number.')
     if (user.role !== 'client') return toast.error(MEMBERS_ONLY)
     setRevealing(true)
     try {
       const { data } = await api.post(`/profile/${uuid}/reveal-phone`)
       setEscort(e => ({ ...e, phone: data.phone, phone_revealed: true, contact_mode: data.contact_mode || e.contact_mode }))
-      toast.success('Contact unlocked')
+      toast.success('Contact revealed')
     } catch (err) {
       if (err.response?.data?.error === 'insufficient_stars') {
-        toast.error(`You need ${err.response.data.required} stars to unlock this contact. Top up your wallet!`)
+        toast.error(`You need ${err.response.data.required} stars to reveal this contact. Top up your wallet!`)
         navigate('/wallet')
-      } else toast.error(err.response?.data?.error || 'Could not unlock contact')
+      } else toast.error(err.response?.data?.error || 'Could not reveal contact')
     } finally { setRevealing(false) }
   }
 
@@ -446,7 +446,7 @@ export default function EscortProfile() {
                 <button onClick={revealPhone} disabled={revealing}
                   className="btn-ghost w-full justify-center flex items-center gap-2 text-sm">
                   {revealing ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />}
-                  {user ? `Unlock contact · ⭐${escort.phone_reveal_stars}` : 'Login to unlock contact'}
+                  {`Reveal Contact · ⭐${escort.phone_reveal_stars}`}
                 </button>
               ))}
             </div>

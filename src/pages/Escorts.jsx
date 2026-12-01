@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom'
 import { reportError } from '../utils/reportError'
 import AdBanner from '../components/ads/AdBanner'
 
+const isOn = (v) => v === '1' || v === 'true'   // ?online=1 (our links) or ?online=true
 const AD_EVERY_PHONE = 6   // banner after every 6 profiles on phones (3 rows of 2)
 const AD_EVERY_DESKTOP = 9 // …and after every 9 on desktop (3 rows of 3)
 
@@ -47,7 +48,7 @@ export default function Escorts() {
     nationality: '',
     min_rate:    '',
     max_rate:    '',
-    online:      searchParams.get('online') === '1',
+    online:      isOn(searchParams.get('online')),
     services:    '',
   })
 
@@ -80,7 +81,7 @@ export default function Escorts() {
     const newFilters = {
       county: searchParams.get('county') || cityName,
       q:      searchParams.get('q') || '',
-      online: searchParams.get('online') === '1',
+      online: isOn(searchParams.get('online')),
     }
     setFilters(prev => {
       const changed = Object.keys(newFilters).some(k => newFilters[k] !== prev[k])
@@ -96,7 +97,8 @@ export default function Escorts() {
   const handleFiltersChange = (f) => {
     setFilters(f)
     const params = new URLSearchParams()
-    Object.entries(f).forEach(([k, v]) => { if (v) params.set(k, v) })
+    // Always write online as 1 — the page reads 1, so writing "true" made the filter switch itself off again
+    Object.entries(f).forEach(([k, v]) => { if (v) params.set(k, k === 'online' ? '1' : v) })
     // Leaving a city landing page → continue on the general listing with the chosen filters
     if (city) navigate(`/escorts?${params}`)
     else setSearchParams(params)
@@ -120,8 +122,16 @@ export default function Escorts() {
       />
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="font-display font-bold text-3xl text-white">{cityName ? `Escorts in ${cityName}` : 'Escorts'}</h1>
-          <p className="text-gray-500 text-sm mt-1">{escorts.length} profiles found</p>
+          <h1 className="font-display font-bold text-3xl text-white">
+            {filters.online ? (cityName ? `Online now in ${cityName}` : 'Online now') : (cityName ? `Escorts in ${cityName}` : 'Escorts')}
+          </h1>
+          <p className="text-gray-500 text-sm mt-1 flex items-center gap-2 flex-wrap">
+            <span>{filters.online ? `${escorts.length} online right now` : `${escorts.length} profiles found`}</span>
+            {filters.online && (
+              <button type="button" data-testid="show-all-escorts" onClick={() => handleFiltersChange({ ...filters, online: false })}
+                className="text-xs text-brand-400 hover:text-brand-300 underline underline-offset-2">Show all escorts</button>
+            )}
+          </p>
         </div>
         <div className="flex gap-1 bg-dark-800 border border-dark-600 rounded-lg p-1">
           <button onClick={() => setView('grid')} className={`p-2 rounded-md transition-colors ${view==='grid' ? 'bg-dark-600 text-white' : 'text-gray-500 hover:text-white'}`}>

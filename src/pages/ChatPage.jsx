@@ -16,6 +16,7 @@ import { getSocket } from '../utils/socket'
 import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
 import LazyImage from '../components/ui/LazyImage'
+import MpesaModal from '../components/ui/MpesaModal'
 
 // ── Tick component ────────────────────────────────────────────────
 // sent=true → 1 grey tick (delivered to server, receiver offline)
@@ -81,6 +82,8 @@ export default function ChatPage() {
   const [showBuyStars, setShowBuyStars] = useState(false)
   const [selectedPkg, setSelectedPkg]  = useState(null)
   const [buyMethod, setBuyMethod]   = useState('wallet')
+  const [kesAvailable, setKesAvailable] = useState(null)   // KSh wallet balance, so we can tell if "Wallet" can pay
+  const [mpesaOpen, setMpesaOpen]       = useState(false)
   const [buying, setBuying]         = useState(false)
   const [sending, setSending]       = useState(false)
 
@@ -365,6 +368,22 @@ export default function ChatPage() {
   }
 
   // ── Buy stars ─────────────────────────────────────────────────
+  // Know the KSh wallet balance when the sheet opens: if it can't cover the pack, M-Pesa is the way to pay
+  useEffect(() => {
+    if (!showBuyStars) return
+    api.get('/wallet').then(r => setKesAvailable(Number(r.data?.wallet?.available ?? 0))).catch(() => setKesAvailable(null))
+  }, [showBuyStars])
+  const canPayWallet = !selectedPkg || kesAvailable == null || kesAvailable >= selectedPkg.price_kes
+  const pickPackage = (p) => {
+    setSelectedPkg(p)
+    setBuyMethod(kesAvailable != null && kesAvailable < p.price_kes ? 'mpesa' : buyMethod)
+  }
+  const refreshStars = () => api.get('/chat/stars').then(r => { setStarsInfo(r.data); setPackages(r.data.packages || []) }).catch(() => {})
+  const payForStars = () => {
+    if (!selectedPkg) return
+    if (buyMethod === 'mpesa') { setShowBuyStars(false); setMpesaOpen(true) }   // the M-Pesa prompt, not the wallet
+    else buyStarsWallet()
+  }
   const buyStarsWallet = async () => {
     if (!selectedPkg) return
     setBuying(true)
@@ -801,7 +820,7 @@ export default function ChatPage() {
 
               <div className="space-y-2 mb-4">
                 {packages.map(p => (
-                  <button key={p.id} onClick={() => setSelectedPkg(p)}
+                  <button key={p.id} onClick={() => pickPackage(p)}
                     className={`w-full flex items-center justify-between p-3.5 rounded-xl border transition-all ${
                       selectedPkg?.id === p.id
                         ? 'border-brand-500 bg-brand-500/10'
@@ -828,18 +847,22 @@ export default function ChatPage() {
               {selectedPkg && (
                 <>
                   <div className="flex gap-2 mb-4">
-                    {['wallet', 'mpesa'].map(m => (
-                      <button key={m} onClick={() => setBuyMethod(m)}
-                        className={`flex-1 py-2 text-sm rounded-xl border transition-all ${
-                          buyMethod === m ? 'border-brand-500 bg-brand-500/10 text-brand-300' : 'border-dark-600 text-gray-400'
-                        }`}>
-                        {m === 'wallet' ? '💳 Wallet' : '📱 M-Pesa'}
-                      </button>
-                    ))}
+                    {['wallet', 'mpesa'].map(m => {
+                      const off = m === 'wallet' && !canPayWallet
+                      return (
+                        <button key={m} onClick={() => !off && setBuyMethod(m)} disabled={off}
+                          className={`flex-1 py-2 text-sm rounded-xl border transition-all ${
+                            buyMethod === m ? 'border-brand-500 bg-brand-500/10 text-brand-300' : 'border-dark-600 text-gray-400'
+                          } ${off ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                          {m === 'wallet' ? '💳 Wallet' : '📱 M-Pesa'}
+                          {m === 'wallet' && kesAvailable != null && <span className="block text-[10px] font-normal opacity-80">KSh {kesAvailable.toLocaleString()}{off ? ' · not enough' : ''}</span>}
+                        </button>
+                      )
+                    })}
                   </div>
-                  <button onClick={buyStarsWallet} disabled={buying} className="btn-primary w-full">
+                  <button onClick={payForStars} disabled={buying} className="btn-primary w-full">
                     {buying ? <Loader2 size={16} className="animate-spin" /> : <Star size={16} />}
-                    {buyMethod === 'wallet' ? `Pay KSh ${selectedPkg.price_kes} from Wallet` : `Pay via M-Pesa`}
+                    {buyMethod === 'wallet' ? `Pay KSh ${selectedPkg.price_kes} from Wallet` : `Pay KSh ${selectedPkg.price_kes} with M-Pesa`}
                   </button>
                 </>
               )}
@@ -851,6 +874,20 @@ export default function ChatPage() {
               )}</Sheet>
         )}
       </AnimatePresence>
+
+      {/* M-Pesa payment for stars (opens right here in the chat) */}
+      {selectedPkg && (
+        <MpesaModal
+          isOpen={mpesaOpen}
+          onClose={() => setMpesaOpen(false)}
+          onSuccess={() => { setMpesaOpen(false); setSelectedPkg(null); refreshStars(); toast.success('Stars added! You can keep chatting.') }}
+          title={`Buy ${selectedPkg.name} Stars`}
+          amount={selectedPkg.price_kes}
+          endpoint="/wallet/stars/buy-mpesa"
+          verifyEndpoint="/wallet/stars/verify"
+          payload={{ package_id: selectedPkg.id }}
+        />
+      )}
     </div>
   )
 }

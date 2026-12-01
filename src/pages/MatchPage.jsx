@@ -111,14 +111,15 @@ function MatchCard({ profile }) {
             </a>
           </div>
         ) : (
-          <Link to={`/match/${profile.uuid}`}
-            className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-medium transition-colors border ${
-              !user
-                ? 'bg-dark-700 border-dark-600 text-gray-400 hover:border-blue-500/50 hover:text-blue-400'
-                : 'bg-blue-600/10 border-blue-500/30 text-blue-400 hover:bg-blue-600/20'
-            }`}>
-            <Lock size={12} />
-            {!user ? 'Login to Reveal' : `Reveal Contact · ⭐${profile.reveal_price_stars}`}
+          // Guests can reveal too: pay once with M-Pesa on the profile page, no account needed — so never say "login"
+          <Link to={`/match/${profile.uuid}`} data-testid="match-reveal"
+            className="w-full flex flex-col items-center justify-center gap-0.5 py-2 rounded-lg text-xs font-medium transition-colors border bg-blue-600/10 border-blue-500/30 text-blue-400 hover:bg-blue-600/20">
+            <span className="flex items-center gap-1.5"><Lock size={12} /> Reveal Contact</span>
+            <span className="text-[10px] font-normal text-blue-300/80">
+              {user
+                ? `⭐${profile.reveal_price_stars}${profile.reveal_price_kes ? ` or KSh ${profile.reveal_price_kes.toLocaleString()}` : ''}`
+                : `${profile.reveal_price_kes ? `KSh ${profile.reveal_price_kes.toLocaleString()} · ` : ''}no account needed`}
+            </span>
           </Link>
         )}
       </div>

@@ -79,7 +79,7 @@ export default function Register() {
           </div>
 
           <p className="text-xs text-gray-500 -mt-3 mb-5 text-center">
-            {form.role === 'client' ? 'Member (client): browse models, chat, save favourites and unlock contacts.' : 'Model (escort): create your profile and get contacted by members.'}
+            {form.role === 'client' ? 'Member (client): browse models, chat, save favourites and reveal contacts.' : 'Model (escort): create your profile and get contacted by members.'}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">

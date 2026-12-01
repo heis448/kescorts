@@ -18,7 +18,7 @@ export default function AuthPrompt({ open, onClose, title, subtitle, from }) {
         <p className="text-sm text-gray-400 mt-1.5 mb-5">{subtitle}</p>
         <button onClick={() => go('/register')} className="btn-primary w-full justify-center h-12">Sign up free</button>
         <button onClick={() => go('/login')} className="btn-ghost w-full justify-center h-12 mt-2">I already have an account · Sign in</button>
-        <p className="text-[11px] text-gray-500 mt-4">Members (clients) chat with models (escorts), save favourites and unlock contacts.</p>
+        <p className="text-[11px] text-gray-500 mt-4">Members (clients) chat with models (escorts), save favourites and reveal contacts.</p>
       </div>
     </div>,
     document.body
