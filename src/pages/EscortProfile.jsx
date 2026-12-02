@@ -2,7 +2,7 @@ import LazyImage from '../components/ui/LazyImage'
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MapPin, Phone, MessageCircle, BadgeCheck, Star, ChevronLeft, Eye, Heart, BookOpen, Loader2, Send, X, Lock } from 'lucide-react'
+import { MapPin, Phone, MessageCircle, BadgeCheck, Star, ChevronLeft, Eye, Heart, BookOpen, Loader2, Send, X, Lock, Copy } from 'lucide-react'
 import { format, formatDistanceToNow } from 'date-fns'
 import api from '../utils/api'
 import useAuthStore from '../store/authStore'
@@ -12,8 +12,10 @@ import toast from 'react-hot-toast'
 import Seo from '../components/Seo'
 import ShareButton from '../components/ui/ShareButton'
 import { SITE } from '../utils/site'
-import { waDigits, telHref } from '../utils/phone'
+import { waDigits, telHref, formatKE } from '../utils/phone'
 import AuthPrompt from '../components/ui/AuthPrompt'
+import { WaIcon } from '../components/home/FeedCards'
+import BuyStarsSheet from '../components/ui/BuyStarsSheet'
 
 const TIER_STYLES = {
   VIP:         'badge-vip',
@@ -33,6 +35,7 @@ export default function EscortProfile() {
   const [loading, setLoading]       = useState(true)
   const [starting, setStarting]     = useState(false)
   const [revealing, setRevealing]   = useState(false)
+  const [buyStars, setBuyStars]   = useState(false)   // the in-page Buy Stars sheet
   const [authPrompt, setAuthPrompt] = useState(null)   // { title, subtitle } when a visitor needs to sign up / in
   const [activeTab, setActiveTab]   = useState('about')
   const [favourited, setFavourited] = useState(false)
@@ -59,6 +62,7 @@ export default function EscortProfile() {
     }
   }, [uuid])
 
+  const copyNumber = () => { navigator.clipboard?.writeText(escort.phone).then(() => toast.success('Number copied'), () => toast.error('Could not copy')) }
   const MEMBERS_ONLY = 'Chat and contact reveal are for member accounts. Sign in with a member account to message models.'
   const askToJoin = (title, subtitle) => setAuthPrompt({ title, subtitle })
 
@@ -73,8 +77,7 @@ export default function EscortProfile() {
       toast.success('Contact revealed')
     } catch (err) {
       if (err.response?.data?.error === 'insufficient_stars') {
-        toast.error(`You need ${err.response.data.required} stars to reveal this contact. Top up your wallet!`)
-        navigate('/wallet')
+        setBuyStars(true)   // buy right here (wallet or M-Pesa), then the number is revealed automatically
       } else toast.error(err.response?.data?.error || 'Could not reveal contact')
     } finally { setRevealing(false) }
   }
@@ -165,6 +168,8 @@ export default function EscortProfile() {
         path={`/escort/${uuid}`}
         image={photos[0]?.url}
       />
+      <BuyStarsSheet open={buyStars} need={escort.phone_reveal_stars} onClose={() => setBuyStars(false)} onPurchased={() => revealPhone()}
+        title="Get stars to reveal" subtitle={`Reveal ${escort.name ? escort.name + "'s" : 'her'} contact for ⭐${escort.phone_reveal_stars}`} />
       <AuthPrompt open={!!authPrompt} onClose={() => setAuthPrompt(null)} title={authPrompt?.title} subtitle={authPrompt?.subtitle} from={`/escort/${uuid}`} />
       <div className="flex items-center justify-between mb-6">
         <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-gray-500 hover:text-white transition-colors">
@@ -430,11 +435,15 @@ export default function EscortProfile() {
               </button>
               {escort.phone_available && (escort.phone ? (
                 <>
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-dark-700/60 border border-dark-600 px-3 py-2" data-testid="revealed-number">
+                    <span className="font-mono text-sm text-white tracking-wide">{formatKE(escort.phone)}</span>
+                    <button type="button" onClick={copyNumber} className="text-xs text-brand-400 hover:text-brand-300 flex items-center gap-1"><Copy size={12} /> Copy</button>
+                  </div>
                   <a href={`https://wa.me/${waDigits(escort.phone)}?text=${encodeURIComponent(`Hi ${escort.name}, I saw your profile on RedRoom254 and I'm interested in your services.`)}`}
                     target="_blank" rel="noopener noreferrer"
                     className="btn-ghost w-full justify-center flex items-center gap-2 text-sm text-green-400 border-green-900 hover:border-green-600"
                     onClick={() => api.post(`/profile/${uuid}/phone-view`).catch(() => {})}>
-                    <Phone size={16} /> WhatsApp
+                    <WaIcon size={16} /> WhatsApp
                   </a>
                   {escort.contact_mode !== 'whatsapp' && <a href={telHref(escort.phone)}
                     className="btn-ghost w-full justify-center flex items-center gap-2 text-sm"
@@ -449,6 +458,9 @@ export default function EscortProfile() {
                   {`Reveal Contact · ⭐${escort.phone_reveal_stars}`}
                 </button>
               ))}
+              {!escort.phone_available && !escort.phone && (
+                <p className="text-xs text-gray-500 text-center pt-1">This model replies through chat only.</p>
+              )}
             </div>
           </div>
 
