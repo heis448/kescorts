@@ -1,8 +1,9 @@
-const { SITE } = require('./_lib')
+const { siteOf } = require('./_lib')
 
 // robots.txt is generated so the Sitemap line always follows SITE_URL (set it once in Vercel → Environment Variables)
 // instead of being hard-coded in a static file.
 module.exports = (req, res) => {
+  const SITE = siteOf(req)
   const body = [
     'User-agent: *',
     'Allow: /',

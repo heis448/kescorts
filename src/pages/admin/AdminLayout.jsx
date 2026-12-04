@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  LayoutDashboard, Users, Crown, Megaphone, ShieldCheck,
+  LayoutDashboard, Users, Crown, Megaphone, ShieldCheck, Film,
   ArrowLeftRight, Newspaper, LogOut, ChevronLeft, Menu, X,
   Bell, Settings, TrendingUp, Star, Heart, Image as ImageIcon
 } from 'lucide-react'
@@ -16,6 +16,7 @@ const NAV = [
   { to: '/admin/match',         label: 'Find Your Match', icon: Heart },
   { to: '/admin/media',         label: 'Media',           icon: ImageIcon },
   { to: '/admin/ads',           label: 'Advertisements',  icon: Megaphone },
+  { to: '/admin/content',       label: 'Reels & Content', icon: Film },
   { to: '/admin/sponsored',     label: 'Sponsored',       icon: TrendingUp },
   { to: '/admin/verifications', label: 'Verifications',   icon: ShieldCheck },
   { to: '/admin/transactions',  label: 'Transactions',    icon: ArrowLeftRight },

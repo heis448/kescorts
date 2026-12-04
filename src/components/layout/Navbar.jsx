@@ -47,6 +47,7 @@ export default function Navbar() {
 
   const publicLinks = [
     { to: '/escorts',     label: 'Escorts' },
+    { to: '/reels',       label: '🎬 Reels' },
     { to: '/match',       label: '💞 Find Your Match' },
     { to: '/classifieds', label: 'Classifieds' },
     { to: '/blog',        label: 'Blog' },

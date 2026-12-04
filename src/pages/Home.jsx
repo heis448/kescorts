@@ -19,6 +19,7 @@ import SponsoredRail from '../components/home/SponsoredRail'
 import { buildFeed } from '../components/home/FeedCards'
 import ScrollRail from '../components/ui/ScrollRail'
 import SponsoredBlock from '../components/home/SponsoredBlock'
+import ReelsStrip from '../components/home/ReelsStrip'
 
 const PAGE = 20
 const arr = (x) => (Array.isArray(x) ? x : [])
@@ -199,6 +200,7 @@ function HomeContent() {
             Admin view · profiles {all.length} · VIP in Featured row {rail.length}{rail.length === 0 ? ' (needs a VIP-tier escort with an active membership)' : ''} · boosted {all.filter(e => e.is_boosted).length} · active sponsored {sponsored.length} (all in the Sponsored row) · ads {ads.length} · announcements {announcements.length}
           </p>
         )}
+        <ReelsStrip />
         <FeaturedRail items={rail} />
         <SponsoredRail items={sponsoredRail} />
 

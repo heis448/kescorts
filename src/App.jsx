@@ -27,6 +27,7 @@ import ChatPage      from './pages/ChatPage'
 import BlogPage      from './pages/BlogPage'
 import SponsorStats  from './pages/SponsorStats'
 import Sponsored     from './pages/Sponsored'
+import Reels         from './pages/Reels'
 import BlogPost      from './pages/BlogPost'
 import MatchPage     from './pages/MatchPage'
 import MatchProfile  from './pages/MatchProfile'
@@ -37,6 +38,7 @@ import AdminDashboard     from './pages/admin/AdminDashboard'
 import AdminUsers         from './pages/admin/AdminUsers'
 import AdminTiers         from './pages/admin/AdminTiers'
 import AdminAds           from './pages/admin/AdminAds'
+import AdminContent       from './pages/admin/AdminContent'
 import AdminSponsored     from './pages/admin/AdminSponsored'
 import AdminVerifications from './pages/admin/AdminVerifications'
 import AdminTransactions  from './pages/admin/AdminTransactions'
@@ -121,6 +123,8 @@ export default function App() {
         <Route path="/match"       element={<PublicLayout><MatchPage /></PublicLayout>} />
         <Route path="/match/:uuid" element={<PublicLayout><MatchProfile /></PublicLayout>} />
         <Route path="/sponsored" element={<PublicLayout><Sponsored /></PublicLayout>} />
+        <Route path="/reels" element={<Reels />} />
+        <Route path="/reels/:id" element={<Reels />} />
         <Route path="/sponsor-stats/:token" element={<PublicLayout><SponsorStats /></PublicLayout>} />
         <Route path="/ad-stats/:token" element={<PublicLayout><SponsorStats kind="ads" /></PublicLayout>} />
         <Route path="/login"       element={<PublicLayout><Login /></PublicLayout>} />
@@ -151,6 +155,7 @@ export default function App() {
           <Route path="users"         element={<AdminUsers />} />
           <Route path="tiers"         element={<AdminTiers />} />
           <Route path="ads"           element={<AdminAds />} />
+          <Route path="content"       element={<AdminContent />} />
           <Route path="sponsored"       element={<AdminSponsored />} />
           <Route path="verifications" element={<AdminVerifications />} />
           <Route path="transactions"  element={<AdminTransactions />} />

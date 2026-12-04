@@ -165,6 +165,12 @@ export default function AdminStars() {
                 { key: 'chat_max_message_length',label: 'Max Message Length (characters)',type: 'number', desc: 'Longest message a member can send' },
                 { key: 'chat_escort_share_pct',  label: 'Model Share (%)',               type: 'number', desc: 'Share of the purchased stars a member pays that the model earns (bonus-star messages earn nothing)' },
                 { key: 'phone_reveal_stars',     label: 'Reveal Contact Price (stars)',   type: 'number', desc: 'Stars a member pays once per model to see her WhatsApp / phone number. The escort earns the same share % as for messages' },
+                { key: 'content_price_min',     label: 'Reels: cheapest paid post (stars)', type: 'number', desc: 'Lowest price a model can set for one paid post' },
+                { key: 'content_price_max',     label: 'Reels: highest paid post (stars)',  type: 'number', desc: 'Highest price a model can set for one paid post' },
+                { key: 'content_sub_min',       label: 'Monthly pass: lowest (stars)',      type: 'number', desc: 'Cheapest monthly pass a model can offer' },
+                { key: 'content_sub_max',       label: 'Monthly pass: highest (stars)',     type: 'number', desc: 'Highest monthly pass a model can offer' },
+                { key: 'content_sub_days',      label: 'Monthly pass length (days)',        type: 'number', desc: 'How long one pass lasts (30 = a month)' },
+                { key: 'content_auto_approve_after', label: 'Posts reviewed before auto-publish', type: 'number', desc: 'A model\'s first posts wait for you. After this many approved posts, new ones go live instantly' },
                 { key: 'stars_to_kes_rate',      label: 'Stars → KSh Rate',               type: 'number', desc: 'KSh value of 1 star (e.g. 0.5)' },
                 { key: 'min_cashout_stars',      label: 'Minimum Cashout (stars)',        type: 'number', desc: 'Min stars to request withdrawal' },
                 { key: 'referral_bonus_stars',   label: 'Referral Bonus (stars)',         type: 'number', desc: 'Stars for referring a friend' },
@@ -181,6 +187,19 @@ export default function AdminStars() {
                     onChange={e => setSettings({ ...settings, [key]: e.target.value })}
                   />
                   <p className="text-xs text-gray-600 mt-1">{desc}</p>
+                </div>
+              ))}
+
+              {/* Reels & content switches */}
+              {[['content_enabled', 'Reels & paid content', 'Turn the whole feature on or off'], ['content_require_verified', 'Only verified models can post', 'Recommended: keeps content to people who have passed verification']].map(([k, title, d]) => (
+                <div key={k} className="sm:col-span-2">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <div onClick={() => setSettings({ ...settings, [k]: settings[k] === 'false' ? 'true' : 'false' })}
+                      className={`w-11 h-6 rounded-full transition-colors relative ${settings[k] !== 'false' ? 'bg-brand-600' : 'bg-dark-600'}`}>
+                      <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${settings[k] !== 'false' ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </div>
+                    <div><p className="text-sm text-white font-medium">{title}</p><p className="text-xs text-gray-600">{d}</p></div>
+                  </label>
                 </div>
               ))}
 

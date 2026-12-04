@@ -4,6 +4,7 @@
     { "source": "/robots.txt",          "destination": "/api/robots" },
     { "source": "/escort/:id",          "destination": "/api/seo?type=escort&id=:id" },
     { "source": "/match/:id",           "destination": "/api/seo?type=match&id=:id" },
+    { "source": "/reels/:id",           "destination": "/api/seo?type=reel&id=:id" },
     { "source": "/escorts-in/:id",      "destination": "/api/seo?type=city&id=:id" },
     { "source": "/(.*)",                "destination": "/index.html" }
   ],

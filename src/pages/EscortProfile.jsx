@@ -16,6 +16,7 @@ import { waDigits, telHref, formatKE } from '../utils/phone'
 import AuthPrompt from '../components/ui/AuthPrompt'
 import { WaIcon } from '../components/home/FeedCards'
 import BuyStarsSheet from '../components/ui/BuyStarsSheet'
+import ProfileContent from '../components/content/ProfileContent'
 
 const TIER_STYLES = {
   VIP:         'badge-vip',
@@ -38,6 +39,7 @@ export default function EscortProfile() {
   const [buyStars, setBuyStars]   = useState(false)   // the in-page Buy Stars sheet
   const [authPrompt, setAuthPrompt] = useState(null)   // { title, subtitle } when a visitor needs to sign up / in
   const [activeTab, setActiveTab]   = useState('about')
+  const [contentCount, setContentCount] = useState(null)
   const [favourited, setFavourited] = useState(false)
   const [reviews, setReviews]       = useState([])
   const [blogPosts, setBlogPosts]   = useState([])
@@ -156,6 +158,7 @@ export default function EscortProfile() {
 
   const TABS = [
     { id: 'about',   label: 'About' },
+    { id: 'content', label: contentCount ? `Content (${contentCount})` : 'Content' },
     { id: 'reviews', label: `Reviews (${escort.review_count || 0})` },
     { id: 'blog',    label: `Blog (${blogPosts.length})` },
   ]
@@ -218,6 +221,9 @@ export default function EscortProfile() {
               </button>
             ))}
           </div>
+
+          {/* CONTENT TAB */}
+          {activeTab === 'content' && <ProfileContent uuid={uuid} name={escort.name} onCount={setContentCount} />}
 
           {/* ABOUT TAB */}
           {activeTab === 'about' && (

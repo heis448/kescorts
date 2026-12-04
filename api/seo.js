@@ -1,7 +1,8 @@
 // Pre-renders meta tags + readable content for profile and city pages so Google can index them.
-const { SITE, COUNTIES, slugify, cityFromSlug, esc, getJSON, getShell, inject } = require('./_lib')
+const { API_BASE, siteOf, COUNTIES, slugify, cityFromSlug, esc, getJSON, getShell, inject } = require('./_lib')
 
 module.exports = async (req, res) => {
+  const SITE = siteOf(req)
   const { type, id } = req.query
   let shell
   try { shell = await getShell(req) } catch { return res.status(502).send('Shell unavailable') }
@@ -23,6 +24,19 @@ module.exports = async (req, res) => {
         image: main?.url,
         jsonLd: { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: e.name, address: where, image: main?.url } },
         body: `<main><h1>${esc(e.name || 'Escort')} — ${esc(where)}</h1><p>${esc(bio.slice(0, 400))}</p><p><a href="/escorts">Browse all escorts</a></p></main>`
+      }
+    } else if (type === 'reel') {
+      // A shared reel. Locked posts only ever show the BLURRED teaser (the API gives no clear image for them).
+      const r = await getJSON(`/content/${encodeURIComponent(id)}`)
+      const who = r.model?.name || 'RedRoom254'
+      const thumb = r.thumb_url ? (r.thumb_url.startsWith('http') ? r.thumb_url : `${API_BASE}${r.thumb_url}`) : undefined
+      page = {
+        title: `${who} on RedRoom254 — Reel`,
+        description: (r.caption || (r.locked ? `${who} shared a ${r.access === 'paid' ? 'paid' : 'subscribers-only'} post. Unlock it on RedRoom254.` : `Watch ${who}'s reel on RedRoom254.`)).slice(0, 158),
+        path: `/reels/${id}`,
+        image: thumb,
+        jsonLd: { '@context': 'https://schema.org', '@type': 'VideoObject', name: `${who} on RedRoom254`, description: r.caption || '', thumbnailUrl: thumb },
+        body: `<main><h1>${esc(who)} — Reel</h1><p>${esc((r.caption || '').slice(0, 300))}</p><p><a href="/reels">Watch more reels</a></p></main>`
       }
     } else if (type === 'match') {
       // Find Your Match profiles get a proper share card too (name, age, place, tagline, cover photo — never contact details)
@@ -61,5 +75,5 @@ module.exports = async (req, res) => {
   if (!page) return res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(shell)
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600')
-  res.status(200).send(inject(shell, page))
+  res.status(200).send(inject(shell, page, SITE))
 }

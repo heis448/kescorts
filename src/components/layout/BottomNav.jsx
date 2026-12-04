@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Home, Search, Heart, MessageCircle, User, LogIn } from 'lucide-react'
+import { Home, Search, Heart, MessageCircle, User, LogIn, Film } from 'lucide-react'
 import useAuthStore from '../../store/authStore'
 import { useNotifications } from '../../hooks/useNotifications.jsx'
 
@@ -26,6 +26,7 @@ export default function BottomNav() {
   const tabs = [
     { to: '/',        label: 'Home',    icon: Home,          match: (p) => p === '/' },
     { to: '/escorts', label: 'Escorts', icon: Search,        match: (p) => p.startsWith('/escorts') || p.startsWith('/escort/') },
+    { to: '/reels',   label: 'Reels',   icon: Film,          match: (p) => p.startsWith('/reels') },
     { to: '/match',   label: 'Match',   icon: Heart,         match: (p) => p.startsWith('/match') },
     ...(user ? [{ to: '/chat', label: 'Chats', icon: MessageCircle, match: (p) => p.startsWith('/chat'), badge: unreadMessages }] : []),
     user

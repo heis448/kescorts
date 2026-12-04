@@ -1,6 +1,7 @@
-const { SITE, COUNTIES, slugify, esc, getJSON } = require('./_lib')
+const { siteOf, COUNTIES, slugify, esc, getJSON } = require('./_lib')
 
 module.exports = async (req, res) => {
+  const SITE = siteOf(req)
   const urls = [
     { loc: '/', pr: '1.0' }, { loc: '/escorts', pr: '0.9' }, { loc: '/match', pr: '0.7' },
     { loc: '/classifieds', pr: '0.5' }, { loc: '/blog', pr: '0.5' },

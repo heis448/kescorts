@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link, useNavigate, Navigate } from 'react-router-dom'
 import { useNotifications } from '../hooks/useNotifications.jsx'
-import {
+import { Film,
   User, Camera, Save, Crown, Wallet, Eye, Phone,
   ToggleLeft, ToggleRight, Loader2, Menu, X,
   MessageCircle, LogOut, LayoutDashboard, Bot,
@@ -21,6 +21,7 @@ import CameraCapture from '../components/ui/CameraCapture'
 import InviteCard from '../components/ui/InviteCard'
 import { compressImage } from '../utils/compressImage'
 import { roleLabelFull } from '../utils/roles'
+import MyContent from '../components/content/MyContent'
 
 const SERVICES = ['GFE','BJ','Raw BJ','Rimming','3 Some','Anal','Massage','Dinner Date','Travel Companion','Lesbian Show','COB','CIM']
 const COUNTIES  = ['Nairobi','Mombasa','Kisumu','Nakuru','Eldoret','Thika','Machakos','Nyeri','Meru']
@@ -30,6 +31,7 @@ const ESCORT_NAV = [
   { id: 'notifications',  label: 'Notifications',  icon: Bell },
   { id: 'profile',        label: 'My Profile',     icon: User },
   { id: 'photos',         label: 'Photos',         icon: Camera },
+  { id: 'content',        label: 'Reels & Content', icon: Film },
   { id: 'blog',           label: 'My Blog',        icon: BookOpen },
   { id: 'stories',        label: 'My Stories',     icon: ImageIcon },
   { id: 'boost',          label: 'Boost Listing',  icon: Rocket },
@@ -978,6 +980,8 @@ export default function Dashboard() {
           )}
 
           {/* ══ PHOTOS TAB ════════════════════════════════════════════ */}
+          {activeTab === 'content' && isEscort && <MyContent onNavigate={setActiveTab} />}
+
           {activeTab === 'photos' && isEscort && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
               <div className="bg-dark-800 border border-dark-700 rounded-2xl p-6">

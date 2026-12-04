@@ -1,6 +1,12 @@
 // Shared helpers for the SEO serverless functions (Vercel). Leading underscore = not exposed as a route.
 const API_BASE = process.env.API_BASE || 'https://otf.makamesco-tech.co.ke/kescorts/api'
-const SITE     = process.env.SITE_URL || 'https://escorts.anonotf.co.ke'
+// The site's public address. If SITE_URL is set in Vercel it is the official domain and always wins;
+// otherwise follow whichever domain the visitor / crawler came in on (so no domain is hard-coded any more).
+const siteOf = (req) => {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '')
+  const host = req && req.headers && (req.headers['x-forwarded-host'] || req.headers.host)
+  return host ? `https://${String(host).split(',')[0].trim()}` : 'https://escorts.anonotf.co.ke'   // last-resort only (no request available)
+}
 
 const COUNTIES = ['Nairobi','Mombasa','Kisumu','Nakuru','Eldoret','Thika','Malindi','Nyeri','Machakos','Meru','Kilifi','Kitale','Garissa','Embu']
 const slugify = s => String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
@@ -21,7 +27,7 @@ async function getShell(req) {
   return r.text()
 }
 
-function inject(shell, { title, description, path, image, jsonLd, body }) {
+function inject(shell, { title, description, path, image, jsonLd, body }, SITE) {
   const url = SITE + path
   const head = [
     `<title>${esc(title)}</title>`,
@@ -44,4 +50,4 @@ function inject(shell, { title, description, path, image, jsonLd, body }) {
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
 }
 
-module.exports = { API_BASE, SITE, COUNTIES, slugify, cityFromSlug, esc, getJSON, getShell, inject }
+module.exports = { API_BASE, siteOf, COUNTIES, slugify, cityFromSlug, esc, getJSON, getShell, inject }
