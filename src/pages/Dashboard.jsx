@@ -22,6 +22,8 @@ import InviteCard from '../components/ui/InviteCard'
 import { compressImage } from '../utils/compressImage'
 import { roleLabelFull } from '../utils/roles'
 import MyContent from '../components/content/MyContent'
+import ProfileVideos from '../components/content/ProfileVideos'
+import { checkMediaFile, uploadErrorMessage } from '../utils/media'
 
 const SERVICES = ['GFE','BJ','Raw BJ','Rimming','3 Some','Anal','Massage','Dinner Date','Travel Companion','Lesbian Show','COB','CIM']
 const COUNTIES  = ['Nairobi','Mombasa','Kisumu','Nakuru','Eldoret','Thika','Machakos','Nyeri','Meru']
@@ -72,6 +74,7 @@ export default function Dashboard() {
     phone:'', contact_mode:'both', incalls_rate:'', outcalls_rate:'', bio:'', services:[], other_services:[]
   })
   const [photos, setPhotos]   = useState([])
+  const [videos, setVideos]   = useState([])
   const [saving, setSaving]   = useState(false)
 
   // Profile photo (client)
@@ -162,6 +165,7 @@ export default function Dashboard() {
           bio: p.bio||'', services: p.services||[], other_services: p.other_services||[],
         })
         setPhotos(p.photos||[])
+        setVideos(p.videos||[])
         setOnline(p.is_online||false)
         setAiEnabled(p.ai_enabled||false)
         setAiPersonality(p.ai_personality||'friendly')
@@ -397,7 +401,7 @@ export default function Dashboard() {
         toast.success('Post created!')
       }
       setBlogModal(false)
-    } catch (err) { toast.error(err.response?.data?.error || 'Failed') }
+    } catch (err) { toast.error(uploadErrorMessage(err, 'Failed')) }
     setSavingBlog(false)
   }
 
@@ -425,6 +429,7 @@ export default function Dashboard() {
 
   const uploadStory = async () => {
     if (storySource === 'upload' && !storyFile) return toast.error('Select a file')
+    if (storySource === 'upload') { const problem = checkMediaFile(storyFile); if (problem) return toast.error(problem) }
     if (storySource === 'url' && !storyUrl.trim()) return toast.error('Enter a URL')
     setUploadingStory(true)
     try {
@@ -446,7 +451,7 @@ export default function Dashboard() {
       setStoryUrl('')
       setStoryCaption('')
       toast.success('Story posted! Expires in 24 hours')
-    } catch (err) { toast.error(err.response?.data?.error || 'Failed') }
+    } catch (err) { toast.error(uploadErrorMessage(err, 'Failed')) }
     setUploadingStory(false)
   }
 
@@ -1030,6 +1035,8 @@ export default function Dashboard() {
                 </div>
                 <p className="text-xs text-gray-600">Max {membership?.max_photos || 4} photos. <Link to="/membership" className="text-brand-400 hover:text-brand-300">Upgrade</Link> for more.</p>
               </div>
+
+              <ProfileVideos videos={videos} onChange={setVideos} max={membership?.max_videos} />
             </motion.div>
           )}
 

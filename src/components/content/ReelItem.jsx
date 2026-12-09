@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Heart, MessageCircle, Share2, Volume2, VolumeX, Lock, Star, Flag, Play, Loader2, BadgeCheck } from 'lucide-react'
+import { Heart, MessageCircle, Share2, Volume2, VolumeX, Lock, Star, Flag, Play, Loader2, BadgeCheck, Film } from 'lucide-react'
 import { contentSrc, fmtCount } from '../../utils/content'
 import api from '../../utils/api'
 import { viewerId } from '../../utils/content'
@@ -12,6 +12,7 @@ export default function ReelItem({ post, active, muted, onToggleMute, actions })
   const vref = useRef(null)
   const [paused, setPaused] = useState(false)
   const [counted, setCounted] = useState(false)
+  const [broken, setBroken] = useState(false)   // this browser can't play the file (e.g. an iPhone HEVC .mov in Chrome)
   const locked = post.locked
   const isVideo = post.kind === 'video'
   const m = post.model || {}
@@ -41,7 +42,7 @@ export default function ReelItem({ post, active, muted, onToggleMute, actions })
       {/* media */}
       {!locked && isVideo && (
         <video ref={vref} src={contentSrc(post.media_url)} poster={cover || undefined} loop muted={muted} playsInline preload={active ? 'auto' : 'metadata'}
-          className="absolute inset-0 w-full h-full object-contain bg-black" onClick={() => setPaused(p => !p)} controlsList="nodownload noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} />
+          className="absolute inset-0 w-full h-full object-contain bg-black" onClick={() => setPaused(p => !p)} controlsList="nodownload noplaybackrate" disablePictureInPicture onContextMenu={(e) => e.preventDefault()} onError={() => setBroken(true)} />
       )}
       {!locked && !isVideo && <img src={contentSrc(post.media_url)} alt={post.caption || ''} className="absolute inset-0 w-full h-full object-contain" draggable={false} onContextMenu={(e) => e.preventDefault()} />}
       {locked && (
@@ -66,6 +67,14 @@ export default function ReelItem({ post, active, muted, onToggleMute, actions })
             {!user && <p className="text-[11px] text-gray-400 mt-3">Free to join. You'll be asked to sign up.</p>}
           </div>
         </>
+      )}
+
+      {broken && !locked && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-10 bg-black/80">
+          <Film size={30} className="text-gray-500 mb-2" />
+          <p className="text-white font-semibold text-sm">This video can't play on your device</p>
+          <p className="text-gray-400 text-xs mt-1">Its format isn't supported by this browser. Try Safari or another device.</p>
+        </div>
       )}
 
       {/* paused indicator */}

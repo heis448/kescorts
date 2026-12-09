@@ -5,6 +5,7 @@ import api from '../../utils/api'
 import BlueTick from '../../components/ui/BlueTick'
 import MediaUploader from '../../components/ui/MediaUploader'
 import { compressImage } from '../../utils/compressImage'
+import { checkMediaFile, uploadErrorMessage } from '../../utils/media'
 
 const EMPTY = {
   name:'', age:'', county:'', city:'', about:'', description:'',
@@ -196,12 +197,14 @@ function MediaManager({ profile, onClose }) {
   const fileRef = useRef()
 
   const uploadFiles = async (fileList) => {
-    const files = Array.from(fileList || []).filter(f => /^(image|video)\//.test(f.type))
+    const files = Array.from(fileList || [])
     if (!files.length) return
     setUploading({ done: 0, total: files.length })
     let hasCover = media.some(m => m.is_cover)
     for (const file of files) {
       try {
+        const problem = checkMediaFile(file)
+        if (problem) { toast.error(`${file.name}: ${problem}`); setUploading(u => ({ ...u, done: u.done + 1 })); continue }
         const isVideo = file.type.startsWith('video/')
         const fd = new FormData()
         fd.append('file', isVideo ? file : await compressImage(file))
@@ -209,7 +212,7 @@ function MediaManager({ profile, onClose }) {
         const cover = !isVideo && !hasCover
         await api.post(`/match/admin/profiles/${profile.id}/media`, { url: data.url, media_type: isVideo ? 'video' : 'image', is_cover: cover })
         if (cover) hasCover = true
-      } catch { toast.error(`Could not upload ${file.name}`) }
+      } catch (err) { toast.error(`${file.name}: ${uploadErrorMessage(err)}`) }
       setUploading(u => ({ ...u, done: u.done + 1 }))
     }
     setUploading(null)

@@ -5,32 +5,13 @@ import toast from 'react-hot-toast'
 import api from '../../utils/api'
 import { compressImage } from '../../utils/compressImage'
 import { contentSrc, fmtCount, ACCESS_LABEL } from '../../utils/content'
+import { inspectVideo, checkMediaFile, uploadErrorMessage } from '../../utils/media'
 
 const STATUS = {
   pending:  { label: 'In review', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
   approved: { label: 'Live',      cls: 'bg-green-500/15 text-green-300 border-green-500/30' },
   rejected: { label: 'Not approved', cls: 'bg-red-500/15 text-red-300 border-red-500/30' },
   removed:  { label: 'Removed',   cls: 'bg-red-500/15 text-red-300 border-red-500/30' },
-}
-
-// Read a video's length / size and grab a still frame (used for the cover and for the blurred teaser)
-function inspectVideo(file) {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(file)
-    const v = document.createElement('video')
-    v.preload = 'metadata'; v.muted = true; v.playsInline = true; v.src = url
-    const done = (r) => { URL.revokeObjectURL(url); resolve(r) }
-    v.onerror = () => done({})
-    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2) }
-    v.onseeked = () => {
-      try {
-        const w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 720 / Math.max(w, h))
-        const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k)
-        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height)
-        c.toBlob(b => done({ duration: Math.round(v.duration || 0), width: w, height: h, frame: b }), 'image/jpeg', 0.8)
-      } catch { done({}) }
-    }
-  })
 }
 
 export default function MyContent({ onNavigate }) {
@@ -79,8 +60,8 @@ function Composer({ cfg, subPrice, onPosted, onNavigate, goAnalytics }) {
 
   const choose = async (f) => {
     if (!f) return
-    if (!/^(image|video)\//.test(f.type)) return toast.error('Choose a photo or video')
-    if (f.size > (cfg.maxVideoMb || 150) * 1024 * 1024) return toast.error(`Too big. The limit is ${cfg.maxVideoMb || 150} MB.`)
+    const problem = checkMediaFile(f, { maxMb: cfg.maxVideoMb || 150 })
+    if (problem) return toast.error(problem)
     if (preview) URL.revokeObjectURL(preview)
     setFile(f); setPreview(URL.createObjectURL(f)); setMeta({})
     if (f.type.startsWith('video/')) setMeta(await inspectVideo(f))
@@ -108,7 +89,7 @@ function Composer({ cfg, subPrice, onPosted, onNavigate, goAnalytics }) {
       const { data } = await api.post('/content', fd, { headers: { 'Content-Type': 'multipart/form-data' }, onUploadProgress: e => e.total && setProgress(Math.round((e.loaded / e.total) * 100)) })
       toast.success(data.status === 'approved' ? 'Posted! It is live now.' : 'Posted! Our team will review it shortly.')
       reset(); onPosted()
-    } catch (err) { toast.error(err.response?.data?.error || 'Upload failed') }
+    } catch (err) { toast.error(uploadErrorMessage(err)) }
     setProgress(null)
   }
 
@@ -147,6 +128,8 @@ function Composer({ cfg, subPrice, onPosted, onNavigate, goAnalytics }) {
           </div>
         </div>
       )}
+
+      {file && <p className="text-[11px] text-gray-500 -mt-1">{file.type.startsWith('video/') ? 'Videos appear on your profile and in Reels.' : 'Photos appear on your profile only. Only videos go in Reels.'}</p>}
 
       <div>
         <label className="text-xs text-gray-400 mb-1 block font-medium">Caption (optional)</label>
@@ -217,6 +200,7 @@ function PostList({ items, onDeleted }) {
               <div className="flex flex-wrap items-center gap-1.5 mb-1">
                 <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${st.cls}`}>{st.label}</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-dark-600 text-gray-300">{ACCESS_LABEL[p.access]}{p.access === 'paid' ? ` · ⭐${p.price_stars}` : ''}</span>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full ${p.kind === 'video' ? 'bg-brand-500/15 text-brand-300' : 'bg-dark-600 text-gray-400'}`}>{p.kind === 'video' ? 'Video · in Reels' : 'Photo · profile only'}</span>
               </div>
               <p className="text-sm text-white line-clamp-2">{p.caption || <span className="text-gray-500">No caption</span>}</p>
               <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-gray-400">

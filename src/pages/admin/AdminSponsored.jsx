@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Trash2, Edit2, X, Upload, Phone, MapPin, Link2, Eye, EyeOff, Image } from 'lucide-react'
 import api from '../../utils/api'
 import { compressImage } from '../../utils/compressImage'
+import { checkMediaFile, uploadErrorMessage, isVideoFile } from '../../utils/media'
 import toast from 'react-hot-toast'
 
 const EMPTY = { name: '', description: '', phone: '', location: '', services: '', link_url: '', is_active: true }
@@ -56,14 +57,17 @@ export default function AdminSponsored() {
 
       if (files.length > 0) {
         setUploading(true)
+        let failed = 0
         for (const file of files) {
+          const problem = checkMediaFile(file)
+          if (problem) { toast.error(`${file.name}: ${problem}`); failed++; continue }
           const fd = new FormData()
-          fd.append('file', await compressImage(file))
-          await api.post(`/admin/sponsored/${saved.id}/media`, fd).catch(err => {
-            console.error('Media upload failed:', err.message)
-          })
+          fd.append('file', isVideoFile(file) ? file : await compressImage(file))
+          try { await api.post(`/admin/sponsored/${saved.id}/media`, fd) }
+          catch (err) { failed++; toast.error(`${file.name}: ${uploadErrorMessage(err)}`) }
         }
         setUploading(false)
+        if (failed) { toast(`Saved, but ${failed} file${failed === 1 ? '' : 's'} did not upload. Open it again to add them.`, { icon: '⚠️' }); setModal(false); load?.(); return }
       }
 
       toast.success(editing ? 'Updated!' : 'Created!')

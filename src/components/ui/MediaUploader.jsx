@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Upload, Link, X, Play, Loader2, Plus, ImagePlus } from 'lucide-react'
 import api from '../../utils/api'
 import { compressImage } from '../../utils/compressImage'
+import { checkMediaFile, inspectVideo, uploadErrorMessage, isVideoFile } from '../../utils/media'
 import toast from 'react-hot-toast'
 
 // items: [{ type, url, public_id, thumbnail, source, position }]
@@ -25,26 +26,43 @@ export default function MediaUploader({ items = [], onChange, maxImages = 10, ma
   // Upload one or many files. `next` is built up locally, so choosing several files at once keeps ALL of them
   // (the old version rebuilt the list from the stale `items` on every file and only the last one survived).
   const uploadFiles = async (fileList) => {
-    const files = Array.from(fileList || []).filter(f => /^(image|video)\//.test(f.type))
-    if (!files.length) { if (fileList?.length) toast.error('Choose a photo or video file'); return }
+    const files = Array.from(fileList || [])
+    if (!files.length) return
     let next = [...items]
     let imgs = images.length, vids = videos.length
-    setProgress({ done: 0, total: files.length })
+    setProgress({ done: 0, total: files.length, pct: 0 })
+    const step = () => setProgress(p => (p ? { ...p, done: p.done + 1, pct: 0 } : p))
     for (const file of files) {
-      const isVideo = file.type.startsWith('video/')
-      if (isVideo && vids >= maxVideos) { toast.error(`Max ${maxVideos} videos`); setProgress(p => ({ ...p, done: p.done + 1 })); continue }
-      if (!isVideo && imgs >= maxImages) { toast.error(`Max ${maxImages} images`); setProgress(p => ({ ...p, done: p.done + 1 })); continue }
+      const problem = checkMediaFile(file)                          // wrong type / too big: say so BEFORE uploading
+      if (problem) { toast.error(`${file.name}: ${problem}`); step(); continue }
+      const isVideo = isVideoFile(file)
+      if (isVideo && vids >= maxVideos) { toast.error(`Max ${maxVideos} videos`); step(); continue }
+      if (!isVideo && imgs >= maxImages) { toast.error(`Max ${maxImages} images`); step(); continue }
       try {
+        const cover = isVideo ? inspectVideo(file) : null          // grab a cover picture while the video uploads
         const form = new FormData()
         form.append('file', isVideo ? file : await compressImage(file))
-        const { data } = await api.post('/media/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
-        next = [...next, { ...data, position: next.length }]
+        const { data } = await api.post('/media/upload', form, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+          onUploadProgress: (e) => e.total && setProgress(p => (p ? { ...p, pct: Math.round((e.loaded / e.total) * 100) } : p)),
+        })
+        let thumbnail = data.thumbnail || null
+        if (isVideo && !thumbnail) {
+          const meta = await cover
+          if (meta?.frame) {
+            try {
+              const f2 = new FormData(); f2.append('file', meta.frame, 'cover.jpg')
+              thumbnail = (await api.post('/media/upload', f2, { headers: { 'Content-Type': 'multipart/form-data' } })).data.url
+            } catch { /* a missing cover picture is not worth failing the upload */ }
+          }
+        }
+        next = [...next, { ...data, thumbnail, position: next.length }]
         isVideo ? vids++ : imgs++
         onChange(next)
       } catch (err) {
-        toast.error(`Failed to upload ${file.name}`)
+        toast.error(`${file.name}: ${uploadErrorMessage(err, 'Upload failed')}`)
       }
-      setProgress(p => ({ ...p, done: p.done + 1 }))
+      step()
     }
     setProgress(null)
     if (fileRef.current) fileRef.current.value = ''
@@ -93,7 +111,8 @@ export default function MediaUploader({ items = [], onChange, maxImages = 10, ma
         {uploading ? (
           <div className="flex flex-col items-center gap-1.5 text-gray-300">
             <Loader2 size={22} className="animate-spin text-brand-400" />
-            <p className="text-sm font-medium">Uploading {Math.min(progress.done + 1, progress.total)} of {progress.total}…</p>
+            <p className="text-sm font-medium">Uploading {Math.min(progress.done + 1, progress.total)} of {progress.total}…{progress.pct ? ` ${progress.pct}%` : ''}</p>
+            {progress.pct > 0 && <div className="w-40 h-1.5 rounded-full bg-dark-600 overflow-hidden"><div className="h-full bg-brand-500 transition-all" style={{ width: `${progress.pct}%` }} /></div>}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1.5">

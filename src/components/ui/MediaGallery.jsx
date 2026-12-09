@@ -251,6 +251,7 @@ export function MediaLightbox({ items = [], startIndex = 0, onClose, footer }) {
                   className="max-w-full max-h-full rounded-lg"
                   controls autoPlay playsInline loop muted
                   onClick={e => e.stopPropagation()}
+                  onError={(e) => { const box = e.currentTarget.parentElement; if (box && !box.querySelector('[data-novideo]')) { const m = document.createElement('p'); m.dataset.novideo = '1'; m.className = 'text-gray-300 text-sm text-center px-6'; m.textContent = "This video can't play on your device. Its format isn't supported by this browser."; e.currentTarget.style.display = 'none'; box.appendChild(m) } }}
                 />
               )}
             </div>

@@ -1,6 +1,6 @@
 import LazyImage from '../components/ui/LazyImage'
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MapPin, Phone, MessageCircle, BadgeCheck, Star, ChevronLeft, Eye, Heart, BookOpen, Loader2, Send, X, Lock, Copy } from 'lucide-react'
 import { format, formatDistanceToNow } from 'date-fns'
@@ -38,7 +38,8 @@ export default function EscortProfile() {
   const [revealing, setRevealing]   = useState(false)
   const [buyStars, setBuyStars]   = useState(false)   // the in-page Buy Stars sheet
   const [authPrompt, setAuthPrompt] = useState(null)   // { title, subtitle } when a visitor needs to sign up / in
-  const [activeTab, setActiveTab]   = useState('about')
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab]   = useState(searchParams.get('tab') === 'content' ? 'content' : 'about')
   const [contentCount, setContentCount] = useState(null)
   const [favourited, setFavourited] = useState(false)
   const [reviews, setReviews]       = useState([])

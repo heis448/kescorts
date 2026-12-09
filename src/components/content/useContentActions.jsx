@@ -32,7 +32,8 @@ export default function useContentActions({ onPatch, onRefresh, from }) {
   }
 
   const share = async (post) => {
-    const url = `${SITE}/reels/${post.id}`
+    // videos open in Reels; photos only exist on her profile
+    const url = post.kind === 'image' ? `${SITE}/escort/${post.model?.uuid}?tab=content&post=${post.id}` : `${SITE}/reels/${post.id}`
     const text = `${post.model?.name || 'RedRoom254'}${post.caption ? ` — ${post.caption}` : ''}`
     try {
       if (navigator.share) await navigator.share({ title: `${post.model?.name || 'Reel'} on RedRoom254`, text, url })

@@ -27,15 +27,20 @@ export default function Reels() {
     try {
       let list = [], nxt = null
       if (model) {
-        const { data } = await api.get(`/content/model/${model}`)
-        list = data.items || []
+        const { data } = await api.get(`/content/model/${model}?kind=video`)     // photos never play in Reels
+        list = (data.items || []).filter(p => p.kind === 'video')
       } else {
         const { data } = await api.get(`/content/feed?limit=8${cursor ? `&cursor=${cursor}` : ''}`)
         list = data.items || []; nxt = data.next
       }
       // deep link: make sure the shared reel is first
       if (reset && id && !list.some(p => String(p.id) === String(id))) {
-        try { const { data } = await api.get(`/content/${id}`); list = [data, ...list] } catch { /* not available */ }
+        try {
+          const { data } = await api.get(`/content/${id}`)
+          // a PHOTO post is not a reel: send the visitor to the model's page instead of playing it here
+          if (data.kind === 'image') { navigate(`/escort/${data.model.uuid}?tab=content&post=${data.id}`, { replace: true }); return }
+          list = [data, ...list]
+        } catch { /* not available */ }
       } else if (reset && id) {
         const i = list.findIndex(p => String(p.id) === String(id))
         if (i > 0) list = [list[i], ...list.slice(0, i), ...list.slice(i + 1)]
